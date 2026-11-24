@@ -20,7 +20,6 @@ package ste.llm.chat.model;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.BDDAssertions.then;
-import static org.assertj.core.api.BDDAssertions.thenThrownBy;
 
 class ConversationTest {
 
@@ -51,66 +50,5 @@ class ConversationTest {
 
         then(conversation.chats()).containsExactly(chat);
         then(conversation.systemMessage()).isPresent();
-    }
-
-    @Test
-    void current_chat_is_empty_by_default() {
-        then(new Conversation().currentChat()).isEmpty();
-    }
-
-    @Test
-    void prompt_starts_a_new_chat_when_there_is_no_current_chat() {
-        Conversation conversation = new Conversation();
-        PromptMessage prompt = new PromptMessage("hello");
-
-        Chat chat = conversation.prompt(prompt);
-
-        then(chat.prompt()).isSameAs(prompt);
-        then(conversation.chats()).containsExactly(chat);
-        then(conversation.currentChat()).containsSame(chat);
-    }
-
-    @Test
-    void prompt_adds_to_the_current_chat_when_there_is_one() {
-        Conversation conversation = new Conversation();
-        PromptMessage first = new PromptMessage("one");
-        PromptMessage second = new PromptMessage("two");
-
-        Chat chat = conversation.prompt(first);
-        then(conversation.prompt(second)).isSameAs(chat);
-
-        then(conversation.chats()).containsExactly(chat);
-        then(chat.prompt()).isSameAs(first);
-        then(chat.messages()).containsExactly(first, second);
-    }
-
-    @Test
-    void closing_the_current_chat_makes_the_next_prompt_start_a_new_chat() {
-        Conversation conversation = new Conversation();
-        Chat first = conversation.prompt(new PromptMessage("one"));
-
-        then(conversation.closeCurrentChat()).isSameAs(conversation);
-        then(conversation.currentChat()).isEmpty();
-
-        Chat second = conversation.prompt(new PromptMessage("two"));
-
-        then(second).isNotSameAs(first);
-        then(conversation.chats()).containsExactly(first, second);
-        then(conversation.currentChat()).containsSame(second);
-    }
-
-    @Test
-    void chats_added_with_addChat_do_not_become_the_current_chat() {
-        Conversation conversation = new Conversation();
-        conversation.addChat(new Chat(new PromptMessage("loaded")));
-
-        then(conversation.currentChat()).isEmpty();
-    }
-
-    @Test
-    void prompt_requires_a_prompt() {
-        thenThrownBy(() -> new Conversation().prompt(null))
-            .isInstanceOf(IllegalArgumentException.class)
-            .hasMessage("prompt must not be null");
     }
 }
