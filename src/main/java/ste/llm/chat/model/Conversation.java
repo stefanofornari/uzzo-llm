@@ -21,14 +21,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
-import ste.lazyjava.safe.Safe;
 
 /**
  * Represents a conversation: an ordered sequence of chats between a Viber and an Actor.
  */
-public class Conversation implements Safe {
+public class Conversation {
     private final List<Chat> chats = new CopyOnWriteArrayList<>();
-    private Chat currentChat;
     private SystemMessage systemMessage;
 
     /**
@@ -45,47 +43,6 @@ public class Conversation implements Safe {
      */
     public Conversation addChat(Chat chat) {
         chats.add(chat);
-        return this;
-    }
-
-    /**
-     * Returns the chat that new prompts are added to, if there is one. Chats added
-     * with {@link #addChat(Chat)} do not become the current chat; only
-     * {@link #prompt(PromptMessage)} starts one.
-     *
-     * @return an Optional containing the current chat, or empty if there is none
-     */
-    public synchronized Optional<Chat> currentChat() {
-        return Optional.ofNullable(currentChat);
-    }
-
-    /**
-     * Adds a prompt to the current chat. If there is no current chat, a new chat is
-     * started with the prompt, added to this conversation and made the current chat.
-     *
-     * @param prompt the prompt to add
-     * @return the chat the prompt belongs to
-     * @throws IllegalArgumentException if prompt is null
-     */
-    public synchronized Chat prompt(PromptMessage prompt) {
-        requireNonNull(prompt, "prompt");
-        if (currentChat == null) {
-            currentChat = new Chat(prompt);
-            chats.add(currentChat);
-        } else {
-            currentChat.addMessage(prompt);
-        }
-        return currentChat;
-    }
-
-    /**
-     * Closes the current chat (e.g. because it has been archived), so that the next
-     * prompt starts a new chat. The closed chat stays in this conversation.
-     *
-     * @return this conversation, for fluent usage
-     */
-    public synchronized Conversation closeCurrentChat() {
-        currentChat = null;
         return this;
     }
 
