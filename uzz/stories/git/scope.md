@@ -36,6 +36,9 @@ The application states the one repository URL the tools may talk to; it is never
 * Redirects are not followed.
 * With no allowed URL configured, remote operations are refused.
 
+### No filters, no hooks
+The git tools never run external filters (`clean`, `smudge`, `process`) or repository hooks, wherever they are configured. Otherwise anyone able to write `.git/config` or `.git/hooks` could run commands through the tools, read-only ones included. Files are handled with their content as is, so repositories relying on filters or hooks behave differently from command-line git.
+
 ### Results and failures
 Results are text. Failures throw `ToolExecutionException` with a readable message. Empty results are reported with a message, never as an empty string (langchain4j issue 4300). Output is truncated at a configurable limit (default 2048 bytes, never cutting a UTF-8 character) and says so, with the total size.
 
@@ -49,6 +52,7 @@ Author and committer come from the git configuration; the commit fails if none i
   - [ ] Paths outside the base directory are rejected
   - [ ] Progress messages notified to listeners
   - [ ] Output truncation as described above
+  - [ ] External filters and repository hooks are never run
 * **Local read**:
   - [ ] GitStatus, GitDiff, GitLog, GitShow, GitBranchList
 * **Local write**:
@@ -69,6 +73,7 @@ Author and committer come from the git configuration; the commit fails if none i
 * Branch deletion and rename, tags, stash
 * Adding or changing remotes and git configuration
 * Commit and tag signing
+* Running external filters or hooks, even as an option
 * Submodules, worktrees, LFS, blame
 
 ## Technical Context & Infrastructure
