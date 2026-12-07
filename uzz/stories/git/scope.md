@@ -29,11 +29,12 @@ The base directory given to the constructor is the repository root. Construction
 ### Authentication
 HTTPS only. The application passes a username and token to `GitTools`; they are never tool parameters and never appear in results, progress messages or logs. Without credentials, remote operations are anonymous.
 
-### Allowed host
-The application states the one host the tools may talk to; it is never a tool parameter. This protects against a rewritten remote in `.git/config` (for instance through `FileSystemTools`).
-* GitFetch, GitPull and GitPush run only if the URL actually used (including `pushurl` and `insteadOf` rewrites) is HTTPS on that host, otherwise they fail before connecting. This applies to forced pushes too.
-* A redirect to another host fails and the token is not sent there.
-* With no allowed host configured, remote operations are refused.
+### Allowed repository URL
+The application states the one repository URL the tools may talk to; it is never a tool parameter. This protects against a rewritten remote in `.git/config` (for instance through `FileSystemTools`).
+* GitFetch, GitPull and GitPush run only if the URL actually used (including `pushurl` and `insteadOf` rewrites) is the allowed URL, otherwise they fail before connecting. This applies to forced pushes too. A remote with several URLs fails if any of those used differs.
+* URLs match on HTTPS scheme, host, port and path; a trailing `/` or `.git` is ignored.
+* Redirects are not followed.
+* With no allowed URL configured, remote operations are refused.
 
 ### Results and failures
 Results are text. Failures throw `ToolExecutionException` with a readable message. Empty results are reported with a message, never as an empty string (langchain4j issue 4300). Output is truncated at a configurable limit (default 2048 bytes, never cutting a UTF-8 character) and says so, with the total size.
@@ -44,7 +45,7 @@ Author and committer come from the git configuration; the commit fails if none i
 ## In-Scope Capabilities
 * **GitTools class**:
   - [ ] Public class `GitTools` extending `AbstractTool`, built on `org.eclipse.jgit:org.eclipse.jgit`
-  - [ ] Constructor takes `baseDir`, optional allowed host, optional HTTPS credentials and optional output limit
+  - [ ] Constructor takes `baseDir`, optional allowed repository URL, optional HTTPS credentials and optional output limit
   - [ ] Paths outside the base directory are rejected
   - [ ] Progress messages notified to listeners
   - [ ] Output truncation as described above
@@ -55,7 +56,7 @@ Author and committer come from the git configuration; the commit fails if none i
 * **Remote**:
   - [ ] GitFetch, GitPull (fast-forward only), GitPush (with `force`)
   - [ ] HTTPS token authentication
-  - [ ] Remote operations restricted to the allowed host, as described above
+  - [ ] Remote operations restricted to the allowed repository URL, as described above
 * **Quality and licensing**:
   - [ ] Unit tests against temporary repositories, with no network access
   - [x] JGit license and notice in `docs/eclipse-jgit/`
