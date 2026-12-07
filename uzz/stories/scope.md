@@ -1,0 +1,60 @@
+# Project Name: Uzzo LLM
+**Version:** 0.0.1-SNAPSHOT
+
+## Overall Description
+Uzzo LLM is a library that provides LangChain4j tools for various domains. It is a generic module intended to provide tools to different types of modules (NetBeans platform, MCP servers, etc.) without tying them to any specific framework.
+
+Functional domains:
+- **shell**: Provides a `Shell` tool that executes Unix command pipelines using unix4j, returning structured results with stdout, stderr, and exit code. No dependency on uzzo-mcp concepts (sessions, grants, sandbox).
+- **filesystem**: Provides file system operations (read, write, find, search, list, create, delete) with policy-based access control (READONLY, READWRITE).
+
+## In-Scope Capabilities
+
+* **shell**:
+  - [ ] A public class `ShellTools` with `@Tool` annotated method(s)
+  - [ ] Constructor takes `baseDir` and optional `outputLimit` (default 2048)
+  - [ ] Single `@Tool` method `execute(command: String)` returning a result object with `stdout`, `stderr`, `exitCode`
+  - [ ] Uses unix4j (`org.unix4j:unix4j-command:0.6`) to execute pipe-only command strings
+  - [ ] Supports commands: cat, cd, cut, echo, find, grep, head, ls, sed, sort, tail, uniq, wc, xargs
+  - [ ] Rejects unsupported syntax with error on stderr and non-zero exit code
+  - [ ] Output truncated at configured limit; truncation indicated in result with total size
+  - [ ] No dependency on uzzo-mcp (no sessions, grants, DotEnv, sandbox, temporary directory)
+  - [ ] Unit tests for command execution, syntax rejection, output truncation, working directory handling
+
+* **filesystem**:
+  - [ ] File system tools (read, write, find, search, list, create, delete) with `@Tool` annotations
+  - [ ] Policy-based access control via `@ToolPolicy` (READONLY, READWRITE, INTERACTIVE, UNKNOWN)
+  - [ ] Base directory enforcement (paths outside base directory are rejected)
+  - [ ] Human-in-the-middle support for interactive approval
+
+## Out-of-Scope / Future Enhancements
+* Persistent working directory across calls (`cd` that sticks)
+* File mutation commands in shell tool: `cp`, `mv`, `rm`, `tee`, redirection (`>`, `>>`)
+* Additional shell syntax: `;`, `&&`, `||`, `<`, command substitution, globbing, variables, environment expansion, script files
+* Running external processes (`java`, `mvn`, etc.)
+* One MCP tool per command, structured (JSON) pipeline input
+* Interactive input (stdin), output paging
+* Timeout or interruption of running pipelines
+* Saving full output to a temporary directory (requires session context)
+* Integration with uzzo-mcp's session/grants/sandbox (belongs in uzzo-mcp)
+
+## Technical Context & Infrastructure
+
+* **Development Toolchain**: Java 21 (LTS), Maven, LangChain4j 1.21.0, unix4j-command 0.6 (MIT), lambda-loop 0.6.1, lazyjava-core 0.0.1
+* **Target Systems/Platforms**: Any JVM application using LangChain4j tools
+* **Project Reference Docs**:
+  - Project Overview: `uzz/project/overview.md`
+  - Coding Standard: `uzz/project/coding_standard.md`
+  - Development Framework: `uzz/project/development_framework.md`
+
+### Keywords
+- scope
+- requirements
+- boundaries
+- in-scope
+- out-of-scope
+- langchain4j
+- tools
+- shell
+- unix4j
+- filesystem
