@@ -13,6 +13,8 @@ and offers:
 - Git tools (`GitTools`), in pure Java with [Eclipse JGit](docs/eclipse-jgit):
   status, history, commit, branches, fetch, pull and push. They never run filters
   or hooks, and only talk to the repository URL given by the application.
+- Shell tools (`ShellTools`) for executing Unix commands and pipelines via
+  [unix4j](https://github.com/unix4j/unix4j).
 - Utility tools (`UtilTools`, `InputTool`) for echoing and interactive input.
 
 ## Requirements
@@ -43,6 +45,111 @@ Add the dependency to your project (once published):
     <version>0.0.0-SNAPSHOT</version>
 </dependency>
 ```
+
+## Tools Reference
+
+All tools implement `ste.llm.tools.Tool` and are annotated with `@ToolPolicy`
+indicating whether they are `READONLY` or `READWRITE`. Tools are constructed
+with a base directory that scopes all file paths.
+
+### ShellTools
+
+Executes Unix commands and pipelines in a sandboxed directory. Commands are
+parsed and validated; shell metacharacters (`;`, `&&`, `||`, `>`, `>>`, `<`,
+`$()`, backticks, variables) are rejected. Pipes (`|`) chain commands.
+
+**Tool:** `ExecuteShell`
+```java
+@Tool(name = "ExecuteShell", value = "Execute a Unix command or pipeline and return structured output")
+ShellResult execute(@P("Unix command or pipeline to execute") String command)
+```
+
+**Supported commands:** `cat`, `cd`, `cut`, `echo`, `find`, `grep`, `head`,
+`ls`, `sed`, `sort`, `tail`, `uniq`, `wc`, `xargs`
+
+**Returns:** `ShellResult` with `stdout`, `stderr`, `exitCode`, `truncated`,
+and size metadata. Output is truncated at 2 KB by default (configurable).
+
+**Example:**
+```java
+ShellTools shell = new ShellTools("/project");
+ShellResult r = shell.execute("cat src/Main.java | grep -i class | head -5");
+```
+
+### FileSystemTools
+
+Safe, project-scoped file operations. All paths are relative to the base
+directory and validated to prevent directory traversal.
+
+| Tool | Policy | Description |
+|------|--------|-------------|
+| `ReadFile` | READONLY | Read file content by path |
+| `FindFile` | READONLY | Recursively find files matching a regex pattern |
+| `RegexInFile` | READONLY | Search for a regex pattern inside a file |
+| `CreateFile` | READWRITE | Create a new file with optional content |
+| `DeleteFile` | READWRITE | Delete a file |
+| `ListFilesInDirectory` | READONLY | List files and directories (dirs end with `/`) |
+| `CreateDirectory` | READWRITE | Create a new directory |
+| `DeleteDirectory` | READWRITE | Delete an empty directory |
+
+**Example:**
+```java
+FileSystemTools fs = new FileSystemTools("/project");
+String content = fs.readFile("src/Main.java");
+List<String> matches = fs.findFiles("src", ".*\\.java");
+fs.createFile("README.md", "# Project");
+```
+
+### GitTools
+
+Pure Java Git operations using Eclipse JGit. No external git binary required.
+External filters and hooks are never run; submodules are ignored. Remote
+operations only talk to a pre-configured allowed URL with provided credentials.
+
+**Constructors:**
+```java
+// Local-only
+GitTools(String basedir)
+GitTools(String basedir, int outputLimit)
+
+// Local + remote
+GitTools(String basedir, String allowedUrl, String username, String token, int outputLimit)
+```
+
+| Tool | Policy | Description |
+|------|--------|-------------|
+| `GitStatus` | READONLY | Show branch, staged/unstaged/untracked/conflicting files |
+| `GitDiff` | READONLY | Show unified diff (unstaged by default, `staged=true` for staged) |
+| `GitLog` | READONLY | List latest commits (`count`, `path` optional) |
+| `GitShow` | READONLY | Show commit details and diff |
+| `GitBranchList` | READONLY | List local and remote branches (current marked with `*`) |
+| `GitAdd` | READWRITE | Stage files (`paths` list, `.` for all) |
+| `GitCommit` | READWRITE | Commit staged changes (`message` required) |
+| `GitBranchCreate` | READWRITE | Create local branch at HEAD |
+| `GitCheckout` | READWRITE | Switch branch (`force=true` discards local changes) |
+| `GitFetch` | READWRITE | Fetch from remote (default `origin`) |
+| `GitPull` | READWRITE | Fast-forward pull from upstream |
+| `GitPush` | READWRITE | Push branch to remote (`force=true` overwrites remote history) |
+
+**Example:**
+```java
+GitTools git = new GitTools("/project");
+git.add(List.of("src/Main.java"));
+git.commit("Update main class");
+git.push("origin", "main", false);
+```
+
+### UtilTools
+
+| Tool | Policy | Description |
+|------|--------|-------------|
+| `echo` | READONLY | Echo the given message back as return value |
+
+### InputTool
+
+| Tool | Policy | Description |
+|------|--------|-------------|
+| `input` | (none) | Prompt the user for input and return the entered value |
 
 ## License
 
