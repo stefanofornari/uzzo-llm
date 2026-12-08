@@ -7,6 +7,7 @@ Uzzo LLM is a library that provides LangChain4j tools for various domains. It is
 Functional domains:
 - **shell**: Provides a `Shell` tool that executes Unix command pipelines using unix4j, returning structured results with stdout, stderr, and exit code. No dependency on uzzo-mcp concepts (sessions, grants, sandbox).
 - **filesystem**: Provides file system operations (read, write, find, search, list, create, delete) with policy-based access control (READONLY, READWRITE).
+- **git**: Provides `GitTools`, git status, history, commit, branch and remote operations in pure Java with Eclipse JGit. Domain scope: `git/scope.md`.
 
 ## In-Scope Capabilities
 
@@ -27,6 +28,10 @@ Functional domains:
   - [ ] Base directory enforcement (paths outside base directory are rejected)
   - [ ] Human-in-the-middle support for interactive approval
 
+* **git** (details in `git/scope.md`):
+  - [ ] `GitTools` with one `@Tool` method per operation and a `@ToolPolicy` each
+  - [ ] Local read and write operations; fetch, fast-forward pull and push over HTTPS
+
 ## Out-of-Scope / Future Enhancements
 * Persistent working directory across calls (`cd` that sticks)
 * File mutation commands in shell tool: `cp`, `mv`, `rm`, `tee`, redirection (`>`, `>>`)
@@ -37,10 +42,11 @@ Functional domains:
 * Timeout or interruption of running pipelines
 * Saving full output to a temporary directory (requires session context)
 * Integration with uzzo-mcp's session/grants/sandbox (belongs in uzzo-mcp)
+* Git: clone, init, SSH, merge, rebase, reset (see `git/scope.md`)
 
 ## Technical Context & Infrastructure
 
-* **Development Toolchain**: Java 21 (LTS), Maven, LangChain4j 1.21.0, unix4j-command 0.6 (MIT), lambda-loop 0.6.1, lazyjava-core 0.0.1
+* **Development Toolchain**: Java 21 (LTS), Maven, LangChain4j 1.21.0, unix4j-command 0.6 (MIT), lambda-loop 0.6.1, lazyjava-core 0.0.1, Eclipse JGit 7.8.1 (EDL 1.0)
 * **Target Systems/Platforms**: Any JVM application using LangChain4j tools
 * **Project Reference Docs**:
   - Project Overview: `uzz/project/overview.md`
@@ -58,3 +64,5 @@ Functional domains:
 - shell
 - unix4j
 - filesystem
+- git
+- jgit
