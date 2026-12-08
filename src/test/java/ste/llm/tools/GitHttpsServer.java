@@ -105,6 +105,11 @@ class GitHttpsServer implements AutoCloseable {
             .encodeToString((user + ":" + password).getBytes(StandardCharsets.UTF_8));
     }
 
+    /** makes the client no longer trust the certificate of this server */
+    void distrust() {
+        HttpsURLConnection.setDefaultSSLSocketFactory(originalFactory);
+    }
+
     @Override
     public void close() {
         server.stop(0);

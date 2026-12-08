@@ -37,12 +37,14 @@ import org.eclipse.jgit.util.ProcessResult;
 
 /**
  * A JGit repository that never runs commands on behalf of the repository or of
- * the git configuration, and never follows HTTP redirects:
+ * the git configuration, never follows HTTP redirects and always verifies TLS
+ * certificates:
  * <ul>
  * <li>external filters are not visible in the configuration;</li>
  * <li>hooks are never found nor run;</li>
  * <li>as a safety net, the file system refuses to run anything in a shell;</li>
- * <li>{@code http.followRedirects} is always false.</li>
+ * <li>{@code http.followRedirects} is always false;</li>
+ * <li>{@code http.sslVerify} is always true.</li>
  * </ul>
  */
 class SandboxedRepository extends FileRepository {
@@ -109,6 +111,21 @@ class SandboxedRepository extends FileRepository {
         @Override
         public String getString(final String section, final String subsection, final String name) {
             return "filter".equalsIgnoreCase(section) ? null : super.getString(section, subsection, name);
+        }
+
+        @Override
+        public boolean getBoolean(final String section, final String name, final boolean defaultValue) {
+            return isSslVerify(section, name) || super.getBoolean(section, name, defaultValue);
+        }
+
+        @Override
+        public boolean getBoolean(final String section, final String subsection,
+                                  final String name, final boolean defaultValue) {
+            return isSslVerify(section, name) || super.getBoolean(section, subsection, name, defaultValue);
+        }
+
+        private boolean isSslVerify(final String section, final String name) {
+            return "http".equalsIgnoreCase(section) && "sslVerify".equalsIgnoreCase(name);
         }
 
         @Override

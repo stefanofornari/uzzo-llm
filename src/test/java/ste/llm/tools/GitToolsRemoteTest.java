@@ -188,6 +188,21 @@ class GitToolsRemoteTest extends GitTestSupport {
         then(server.requests).noneMatch(path -> path.startsWith("/evil"));
     }
 
+    @Test
+    void certificates_are_verified_whatever_the_configuration() throws Exception {
+        server.distrust();
+        config(local, "http", null, "sslVerify", "false");
+        config(local, "http", server.url("repo.git"), "sslVerify", "false");
+        commit(local, "b.txt", "bee\n");
+        final ObjectId before = remoteHead();
+        final GitTools tools = tools(server.url("repo.git"), "me", "s3cr3t-token");
+
+        thenThrownBy(() -> tools.fetch(null)).isInstanceOf(ToolExecutionException.class);
+        thenThrownBy(() -> tools.push(null, null, true)).isInstanceOf(ToolExecutionException.class);
+        then(server.requests).isEmpty();
+        then(remoteHead()).isEqualTo(before);
+    }
+
     // US-000016
 
     @Test

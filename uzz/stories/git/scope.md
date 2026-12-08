@@ -34,6 +34,7 @@ The application states the one repository URL the tools may talk to; it is never
 * GitFetch, GitPull and GitPush run only if the URL actually used (including `pushurl` and `insteadOf` rewrites) is the allowed URL, otherwise they fail before connecting. This applies to forced pushes too. A remote with several URLs fails if any of those used differs.
 * URLs match on HTTPS scheme, host, port and path; a trailing `/` or `.git` is ignored.
 * Redirects are not followed.
+* TLS certificates are always verified, whatever the git configuration says (`http.sslVerify`).
 * With no allowed URL configured, remote operations are refused.
 
 ### No filters, no hooks
@@ -61,6 +62,7 @@ Author and committer come from the git configuration; the commit fails if none i
   - [ ] GitFetch, GitPull (fast-forward only), GitPush (with `force`)
   - [ ] HTTPS token authentication
   - [ ] Remote operations restricted to the allowed repository URL, as described above
+  - [ ] TLS certificates always verified
 * **Quality and licensing**:
   - [ ] Unit tests against temporary repositories, with no network access
   - [x] JGit license and notice in `docs/eclipse-jgit/`
