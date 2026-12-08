@@ -68,6 +68,13 @@
             <type>jar</type>
         </dependency>
 
+        <!-- unix4j for shell command execution -->
+        <dependency>
+            <groupId>com.github.stefanofornari</groupId>
+            <artifactId>unix4j-command</artifactId>
+            <version>0.7-SNAPSHOT</version>
+        </dependency>
+
         <!-- JUnit 5 -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>

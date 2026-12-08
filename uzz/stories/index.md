@@ -9,13 +9,9 @@ Domain scope: `shell/scope.md`
 
 | id | title | status |
 |----|-------|--------|
-| US-000001 | Provide a Shell Tool Class with Constructor and Execute Method | TODO |
-| US-000002 | Execute Pipe-Only Command Strings with unix4j | TODO |
-| US-000003 | Support Core unix4j Commands | TODO |
-| US-000004 | Reject Unsupported Shell Syntax | TODO |
-| US-000005 | Truncate Output at Configurable Limit | TODO |
-| US-000006 | Handle Working Directory (baseDir and cd Command) | TODO |
-| US-000007 | Return Structured Result with Stdout, Stderr, ExitCode | TODO |
+| US-000001 | Execute Basic Unix Commands to Manipulate Files and Content | DONE |
+| US-000002 | Pipe Multiple Commands So Output of One Feeds the Next | TODO |
+| US-000003 | Get Structured Output with Stdout, Stderr, and Exit Code | TODO |
 
 ### Keywords
 - stories
