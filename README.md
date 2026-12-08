@@ -10,6 +10,9 @@ and offers:
   (`@ToolPolicy`) to classify read-only vs. read-write/interactive operations.
 - File system tools (`FileSystemTools`) for safe, project-scoped file read/write
   operations.
+- Git tools (`GitTools`), in pure Java with [Eclipse JGit](docs/eclipse-jgit):
+  status, history, commit, branches, fetch, pull and push. They never run filters
+  or hooks, and only talk to the repository URL given by the application.
 - Utility tools (`UtilTools`, `InputTool`) for echoing and interactive input.
 
 ## Requirements
