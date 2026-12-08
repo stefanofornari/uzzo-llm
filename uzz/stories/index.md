@@ -18,17 +18,17 @@ Domain scope: `git/scope.md`
 
 | id | title | status |
 |----|-------|--------|
-| US-000008 | See the Status of the Repository | TODO |
-| US-000009 | Limit the Size of Git Tool Output | TODO |
-| US-000010 | Inspect Uncommitted Changes | TODO |
-| US-000011 | Browse the History | TODO |
-| US-000012 | List and Create Branches | TODO |
-| US-000013 | Stage and Commit Changes | TODO |
-| US-000014 | Switch Branch | TODO |
-| US-000015 | Fetch Only from the Allowed Repository | TODO |
-| US-000016 | Authenticate to the Remote with a Token | TODO |
-| US-000017 | Pull New Commits Fast-Forward Only | TODO |
-| US-000018 | Push a Branch | TODO |
+| US-000008 | See the Status of the Repository | WIP |
+| US-000009 | Limit the Size of Git Tool Output | WIP |
+| US-000010 | Inspect Uncommitted Changes | WIP |
+| US-000011 | Browse the History | WIP |
+| US-000012 | List and Create Branches | WIP |
+| US-000013 | Stage and Commit Changes | WIP |
+| US-000014 | Switch Branch | WIP |
+| US-000015 | Fetch Only from the Allowed Repository | WIP |
+| US-000016 | Authenticate to the Remote with a Token | WIP |
+| US-000017 | Pull New Commits Fast-Forward Only | WIP |
+| US-000018 | Push a Branch | WIP |
 
 ### Keywords
 - stories

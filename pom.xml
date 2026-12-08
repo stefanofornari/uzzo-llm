@@ -31,6 +31,7 @@
         <maven.compiler.release>21</maven.compiler.release>
         <langchain4j.version>1.21.0</langchain4j.version>
         <lambda.loop.version>0.6.1</lambda.loop.version>
+        <jgit.version>7.8.1.202611041320-r</jgit.version>
     </properties>
 
     <dependencies>
@@ -73,6 +74,13 @@
             <groupId>com.github.stefanofornari</groupId>
             <artifactId>unix4j-command</artifactId>
             <version>0.7-SNAPSHOT</version>
+        </dependency>
+
+        <!-- Eclipse JGit, see docs/eclipse-jgit -->
+        <dependency>
+            <groupId>org.eclipse.jgit</groupId>
+            <artifactId>org.eclipse.jgit</artifactId>
+            <version>${jgit.version}</version>
         </dependency>
 
         <!-- JUnit 5 -->
