@@ -49,7 +49,7 @@ Author and committer come from the git configuration; the commit fails if none i
 ## In-Scope Capabilities
 * **GitTools class**:
   - [ ] Public class `GitTools` extending `AbstractTool`, built on `org.eclipse.jgit:org.eclipse.jgit`
-  - [ ] Constructor takes `baseDir`, optional allowed repository URL, optional HTTPS credentials and optional output limit
+  - [ ] Constructor takes `baseDir` as `java.nio.file.Path`, optional allowed repository URL, optional HTTPS credentials and optional output limit
   - [ ] Paths outside the base directory are rejected
   - [ ] Progress messages notified to listeners
   - [ ] Output truncation as described above

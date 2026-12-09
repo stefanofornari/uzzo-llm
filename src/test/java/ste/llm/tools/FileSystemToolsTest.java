@@ -34,7 +34,7 @@ class FileSystemToolsTest {
         Path file = tempDir.resolve("test.txt");
         Files.writeString(file, "hello world");
 
-        FileSystemTools tools = new FileSystemTools(tempDir.toString());
+        FileSystemTools tools = new FileSystemTools(tempDir);
         String content = tools.readFile("test.txt");
 
         then(content).isEqualTo("hello world");
@@ -42,7 +42,7 @@ class FileSystemToolsTest {
 
     @Test
     void readFile_rejects_path_outside_basedir(@TempDir Path tempDir) throws Exception {
-        FileSystemTools tools = new FileSystemTools(tempDir.toString());
+        FileSystemTools tools = new FileSystemTools(tempDir);
 
         thenThrownBy(() -> tools.readFile("/etc/passwd"))
             .isInstanceOf(ToolExecutionException.class);
@@ -50,7 +50,7 @@ class FileSystemToolsTest {
 
     @Test
     void createFile_creates_file_in_basedir(@TempDir Path tempDir) throws Exception {
-        FileSystemTools tools = new FileSystemTools(tempDir.toString());
+        FileSystemTools tools = new FileSystemTools(tempDir);
         String result = tools.createFile("newfile.txt", "content");
 
         then(result).isEqualTo("File created");
@@ -62,7 +62,7 @@ class FileSystemToolsTest {
         Path file = tempDir.resolve("existing.txt");
         Files.writeString(file, "exists");
 
-        FileSystemTools tools = new FileSystemTools(tempDir.toString());
+        FileSystemTools tools = new FileSystemTools(tempDir);
 
         thenThrownBy(() -> tools.createFile("existing.txt", "content"))
             .isInstanceOf(ToolExecutionException.class);
@@ -73,7 +73,7 @@ class FileSystemToolsTest {
         Path file = tempDir.resolve("todelete.txt");
         Files.writeString(file, "delete me");
 
-        FileSystemTools tools = new FileSystemTools(tempDir.toString());
+        FileSystemTools tools = new FileSystemTools(tempDir);
         String result = tools.deleteFile("todelete.txt");
 
         then(result).isEqualTo("File deleted");
@@ -85,7 +85,7 @@ class FileSystemToolsTest {
         Files.writeString(tempDir.resolve("a.txt"), "a");
         Files.createDirectory(tempDir.resolve("subdir"));
 
-        FileSystemTools tools = new FileSystemTools(tempDir.toString());
+        FileSystemTools tools = new FileSystemTools(tempDir);
         String listing = tools.listFilesInDirectory(".");
 
         then(listing).contains("a.txt");
@@ -94,7 +94,7 @@ class FileSystemToolsTest {
 
     @Test
     void basedir_is_absolute_real_path(@TempDir Path tempDir) throws Exception {
-        FileSystemTools tools = new FileSystemTools(tempDir.toString());
+        FileSystemTools tools = new FileSystemTools(tempDir);
 
         then(tools.basedir()).isEqualTo(tempDir.toAbsolutePath().toString());
     }

@@ -70,7 +70,7 @@ class GitToolsRemoteTest extends GitTestSupport {
     }
 
     private GitTools tools(final String allowed, final String user, final String token) throws Exception {
-        return new GitTools(workTree(local).toString(), allowed, user, token, 100_000);
+        return new GitTools(workTree(local), allowed, user, token, 100_000);
     }
 
     private ObjectId remoteCommit(final String content) throws Exception {
@@ -146,7 +146,7 @@ class GitToolsRemoteTest extends GitTestSupport {
 
     @Test
     void remote_operations_are_refused_without_allowed_url() throws Exception {
-        final GitTools tools = new GitTools(workTree(local).toString());
+        final GitTools tools = new GitTools(workTree(local));
 
         thenThrownBy(() -> tools.fetch(null)).isInstanceOf(ToolExecutionException.class);
         thenThrownBy(() -> tools.pull()).isInstanceOf(ToolExecutionException.class);

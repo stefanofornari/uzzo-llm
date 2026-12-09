@@ -48,12 +48,12 @@ public abstract class AbstractTool implements Tool {
 
     private final List<ConversationListener> listeners = new CopyOnWriteArrayList<>();
 
-    public AbstractTool(final String basedir) throws IOException {
+    public AbstractTool(final Path basedir) throws IOException {
         if (basedir == null) {
             throw new IllegalArgumentException("basedir can not be null or blank");
         }
-        this.basedir = basedir;
-        this.basepath = Paths.get(basedir).toAbsolutePath().toRealPath();
+        this.basedir = basedir.toString();
+        this.basepath = basedir.toAbsolutePath().toRealPath();
         this.log = Logger.getLogger(this.getClass().getName()); // this will be the concrete class name
     }
 
