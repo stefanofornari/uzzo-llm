@@ -32,7 +32,7 @@ class ShellToolsTest {
     void execute_cat_reads_file(@TempDir Path tempDir) throws Exception {
         Files.writeString(tempDir.resolve("hello.txt"), "hello world");
 
-        ShellTools tools = new ShellTools(tempDir.toString());
+        ShellTools tools = new ShellTools(tempDir);
         ShellResult result = tools.execute("cat hello.txt");
 
         then(result.stdout()).isEqualTo("hello world");
@@ -48,7 +48,7 @@ class ShellToolsTest {
         Files.writeString(tempDir.resolve("b.txt"), "b");
         Files.createDirectory(tempDir.resolve("subdir"));
 
-        ShellTools tools = new ShellTools(tempDir.toString());
+        ShellTools tools = new ShellTools(tempDir);
         ShellResult result = tools.execute("ls");
 
         then(result.stdout()).contains("a.txt");
@@ -61,7 +61,7 @@ class ShellToolsTest {
     void execute_grep_searches_file(@TempDir Path tempDir) throws Exception {
         Files.writeString(tempDir.resolve("data.txt"), "apple\nbanana\ncherry");
 
-        ShellTools tools = new ShellTools(tempDir.toString());
+        ShellTools tools = new ShellTools(tempDir);
         ShellResult result = tools.execute("grep a data.txt");
 
         then(result.stdout()).contains("apple");
@@ -74,7 +74,7 @@ class ShellToolsTest {
     void execute_sed_transforms_content(@TempDir Path tempDir) throws Exception {
         Files.writeString(tempDir.resolve("data.txt"), "hello world");
 
-        ShellTools tools = new ShellTools(tempDir.toString());
+        ShellTools tools = new ShellTools(tempDir);
         ShellResult result = tools.execute("sed 's/world/universe/' data.txt");
 
         then(result.stdout()).isEqualTo("hello universe");
@@ -85,7 +85,7 @@ class ShellToolsTest {
     void execute_sort_sorts_lines(@TempDir Path tempDir) throws Exception {
         Files.writeString(tempDir.resolve("data.txt"), "cherry\napple\nbanana");
 
-        ShellTools tools = new ShellTools(tempDir.toString());
+        ShellTools tools = new ShellTools(tempDir);
         ShellResult result = tools.execute("sort data.txt");
 
         then(result.stdout()).isEqualTo("apple\nbanana\ncherry");
@@ -96,7 +96,7 @@ class ShellToolsTest {
     void execute_wc_counts_lines_words_chars(@TempDir Path tempDir) throws Exception {
         Files.writeString(tempDir.resolve("data.txt"), "hello world\nfoo bar");
 
-        ShellTools tools = new ShellTools(tempDir.toString());
+        ShellTools tools = new ShellTools(tempDir);
         ShellResult result = tools.execute("wc data.txt");
 
         then(result.stdout()).contains("2");
@@ -108,7 +108,7 @@ class ShellToolsTest {
     void execute_cut_extracts_fields(@TempDir Path tempDir) throws Exception {
         Files.writeString(tempDir.resolve("data.txt"), "a:b:c\nd:e:f");
 
-        ShellTools tools = new ShellTools(tempDir.toString());
+        ShellTools tools = new ShellTools(tempDir);
         ShellResult result = tools.execute("cut -d: -f2 data.txt");
 
         then(result.stdout()).isEqualTo("b\ne");
@@ -121,7 +121,7 @@ class ShellToolsTest {
         Files.createDirectory(tempDir.resolve("sub"));
         Files.writeString(tempDir.resolve("sub/b.txt"), "b");
 
-        ShellTools tools = new ShellTools(tempDir.toString());
+        ShellTools tools = new ShellTools(tempDir);
         ShellResult result = tools.execute("find . -name '*.txt'");
 
         then(result.stdout()).contains("a.txt");
@@ -133,7 +133,7 @@ class ShellToolsTest {
     void execute_head_shows_first_lines(@TempDir Path tempDir) throws Exception {
         Files.writeString(tempDir.resolve("data.txt"), "1\n2\n3\n4\n5");
 
-        ShellTools tools = new ShellTools(tempDir.toString());
+        ShellTools tools = new ShellTools(tempDir);
         ShellResult result = tools.execute("head -n 3 data.txt");
 
         then(result.stdout()).isEqualTo("1\n2\n3");
@@ -144,7 +144,7 @@ class ShellToolsTest {
     void execute_tail_shows_last_lines(@TempDir Path tempDir) throws Exception {
         Files.writeString(tempDir.resolve("data.txt"), "1\n2\n3\n4\n5");
 
-        ShellTools tools = new ShellTools(tempDir.toString());
+        ShellTools tools = new ShellTools(tempDir);
         ShellResult result = tools.execute("tail -n 2 data.txt");
 
         then(result.stdout()).isEqualTo("4\n5");
@@ -153,7 +153,7 @@ class ShellToolsTest {
 
     @Test
     void execute_echo_outputs_text(@TempDir Path tempDir) throws Exception {
-        ShellTools tools = new ShellTools(tempDir.toString());
+        ShellTools tools = new ShellTools(tempDir);
         ShellResult result = tools.execute("echo hello");
 
         then(result.stdout()).isEqualTo("hello");
@@ -162,7 +162,7 @@ class ShellToolsTest {
 
     @Test
     void execute_unsupported_syntax_semicolon_rejected(@TempDir Path tempDir) throws Exception {
-        ShellTools tools = new ShellTools(tempDir.toString());
+        ShellTools tools = new ShellTools(tempDir);
         ShellResult result = tools.execute("echo hello; echo world");
 
         then(result.stderr()).contains("unsupported syntax");
@@ -172,7 +172,7 @@ class ShellToolsTest {
 
     @Test
     void execute_unsupported_syntax_and_rejected(@TempDir Path tempDir) throws Exception {
-        ShellTools tools = new ShellTools(tempDir.toString());
+        ShellTools tools = new ShellTools(tempDir);
         ShellResult result = tools.execute("echo hello && echo world");
 
         then(result.stderr()).contains("unsupported syntax");
@@ -181,7 +181,7 @@ class ShellToolsTest {
 
     @Test
     void execute_unsupported_syntax_redirection_rejected(@TempDir Path tempDir) throws Exception {
-        ShellTools tools = new ShellTools(tempDir.toString());
+        ShellTools tools = new ShellTools(tempDir);
         ShellResult result = tools.execute("echo hello > out.txt");
 
         then(result.stderr()).contains("unsupported syntax");
@@ -190,7 +190,7 @@ class ShellToolsTest {
 
     @Test
     void execute_unsupported_syntax_command_substitution_rejected(@TempDir Path tempDir) throws Exception {
-        ShellTools tools = new ShellTools(tempDir.toString());
+        ShellTools tools = new ShellTools(tempDir);
         ShellResult result = tools.execute("echo $(date)");
 
         then(result.stderr()).contains("unsupported syntax");
@@ -199,7 +199,7 @@ class ShellToolsTest {
 
     @Test
     void execute_unknown_command_rejected(@TempDir Path tempDir) throws Exception {
-        ShellTools tools = new ShellTools(tempDir.toString());
+        ShellTools tools = new ShellTools(tempDir);
         ShellResult result = tools.execute("nonexistentcmd");
 
         then(result.stderr()).contains("unsupported command");
@@ -211,7 +211,7 @@ class ShellToolsTest {
         Files.createDirectory(tempDir.resolve("sub"));
         Files.writeString(tempDir.resolve("sub/file.txt"), "content");
 
-        ShellTools tools = new ShellTools(tempDir.toString());
+        ShellTools tools = new ShellTools(tempDir);
         ShellResult result = tools.execute("cd sub | cat file.txt");
 
         then(result.stdout()).isEqualTo("content");
@@ -222,7 +222,7 @@ class ShellToolsTest {
     void execute_quoted_arguments_work(@TempDir Path tempDir) throws Exception {
         Files.writeString(tempDir.resolve("data.txt"), "hello world\nhello there");
 
-        ShellTools tools = new ShellTools(tempDir.toString());
+        ShellTools tools = new ShellTools(tempDir);
         ShellResult result = tools.execute("grep \"hello world\" data.txt");
 
         then(result.stdout()).isEqualTo("hello world");
@@ -231,7 +231,7 @@ class ShellToolsTest {
 
     @Test
     void execute_empty_command_returns_error(@TempDir Path tempDir) throws Exception {
-        ShellTools tools = new ShellTools(tempDir.toString());
+        ShellTools tools = new ShellTools(tempDir);
         ShellResult result = tools.execute("");
 
         then(result.stderr()).isEqualTo("empty command");
@@ -246,7 +246,7 @@ class ShellToolsTest {
         }
         Files.writeString(tempDir.resolve("large.txt"), largeContent.toString());
 
-        ShellTools tools = new ShellTools(tempDir.toString(), 50);
+        ShellTools tools = new ShellTools(tempDir, 50);
         ShellResult result = tools.execute("cat large.txt");
 
         then(result.stdout().length()).isLessThanOrEqualTo(50);
@@ -260,7 +260,7 @@ class ShellToolsTest {
         // 🌍 is 4 bytes in UTF-8
         Files.writeString(tempDir.resolve("emoji.txt"), "hello 🌍 world");
 
-        ShellTools tools = new ShellTools(tempDir.toString(), 10);
+        ShellTools tools = new ShellTools(tempDir, 10);
         ShellResult result = tools.execute("cat emoji.txt");
 
         // Should not contain partial multi-byte character
@@ -277,7 +277,7 @@ class ShellToolsTest {
 
     @Test
     void basedir_is_absolute_real_path(@TempDir Path tempDir) throws Exception {
-        ShellTools tools = new ShellTools(tempDir.toString());
+        ShellTools tools = new ShellTools(tempDir);
 
         then(tools.basedir()).isEqualTo(tempDir.toAbsolutePath().toString());
     }

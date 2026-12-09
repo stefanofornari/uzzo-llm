@@ -4,6 +4,8 @@
 ## Overall Description
 Uzzo LLM is a library that provides LangChain4j tools for various domains. It is a generic module intended to provide tools to different types of modules (NetBeans platform, MCP servers, etc.) without tying them to any specific framework.
 
+Tools that take a base directory use `java.nio.file.Path` in their constructors.
+
 Functional domains:
 - **shell**: Provides a `Shell` tool that executes Unix command pipelines using unix4j, returning structured results with stdout, stderr, and exit code. No dependency on uzzo-mcp concepts (sessions, grants, sandbox).
 - **filesystem**: Provides file system operations (read, write, find, search, list, create, delete) with policy-based access control (READONLY, READWRITE).
@@ -13,7 +15,7 @@ Functional domains:
 
 * **shell**:
   - [ ] A public class `ShellTools` with `@Tool` annotated method(s)
-  - [ ] Constructor takes `baseDir` and optional `outputLimit` (default 2048)
+  - [ ] Constructor takes `baseDir: Path` and optional `outputLimit` (default 2048)
   - [ ] Single `@Tool` method `execute(command: String)` returning a result object with `stdout`, `stderr`, `exitCode`
   - [ ] Uses unix4j (`org.unix4j:unix4j-command:0.6`) to execute pipe-only command strings
   - [ ] Supports commands: cat, cd, cut, echo, find, grep, head, ls, sed, sort, tail, uniq, wc, xargs
@@ -24,12 +26,14 @@ Functional domains:
 
 * **filesystem**:
   - [ ] File system tools (read, write, find, search, list, create, delete) with `@Tool` annotations
+  - [ ] Constructor takes the base directory as `Path`
   - [ ] Policy-based access control via `@ToolPolicy` (READONLY, READWRITE, INTERACTIVE, UNKNOWN)
   - [ ] Base directory enforcement (paths outside base directory are rejected)
   - [ ] Human-in-the-middle support for interactive approval
 
 * **git** (details in `git/scope.md`):
   - [ ] `GitTools` with one `@Tool` method per operation and a `@ToolPolicy` each
+  - [ ] Constructor takes the repository base directory as `Path`
   - [ ] Local read and write operations; fetch, fast-forward pull and push over HTTPS
 
 ## Out-of-Scope / Future Enhancements

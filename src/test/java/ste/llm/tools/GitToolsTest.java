@@ -33,7 +33,7 @@ import ste.llm.chat.model.ConversationListener;
 class GitToolsTest extends GitTestSupport {
 
     private GitTools tools(final Git git) throws Exception {
-        return new GitTools(workTree(git).toString(), 100_000);
+        return new GitTools(workTree(git), 100_000);
     }
 
     private Git repositoryWithOneCommit() throws Exception {
@@ -88,7 +88,7 @@ class GitToolsTest extends GitTestSupport {
         final Git git = repositoryWithOneCommit();
         final Path sub = Files.createDirectories(workTree(git).resolve("sub"));
 
-        thenThrownBy(() -> new GitTools(sub.toString()))
+        thenThrownBy(() -> new GitTools(sub))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("not the root of a git repository");
     }
@@ -98,7 +98,7 @@ class GitToolsTest extends GitTestSupport {
         final Path bare = tmp.resolve("bare.git");
         Git.init().setBare(true).setDirectory(bare.toFile()).call().close();
 
-        thenThrownBy(() -> new GitTools(bare.toString())).isInstanceOf(IllegalArgumentException.class);
+        thenThrownBy(() -> new GitTools(bare)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
@@ -181,7 +181,7 @@ class GitToolsTest extends GitTestSupport {
         write(git, "a.txt", "x".repeat(500));
         final int total = tools(git).diff(false, null).getBytes(StandardCharsets.UTF_8).length;
 
-        final String result = new GitTools(workTree(git).toString(), 100).diff(false, null);
+        final String result = new GitTools(workTree(git), 100).diff(false, null);
 
         then(result).contains("truncated", "total size " + total + " bytes");
         then(result.substring(0, result.indexOf("\n[output truncated")).getBytes(StandardCharsets.UTF_8))
@@ -195,7 +195,7 @@ class GitToolsTest extends GitTestSupport {
             .setAuthor(AUTHOR).setCommitter(AUTHOR).setSign(false).call();
 
         for (int limit = 100; limit < 200; ++limit) {
-            then(new GitTools(workTree(git).toString(), limit).show("HEAD")).doesNotContain("\uFFFD");
+            then(new GitTools(workTree(git), limit).show("HEAD")).doesNotContain("\uFFFD");
         }
     }
 

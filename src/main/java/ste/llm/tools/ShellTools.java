@@ -63,7 +63,7 @@ public class ShellTools extends AbstractTool {
      * @param baseDir the base directory for command execution
      * @throws IOException if the base directory is invalid
      */
-    public ShellTools(final String baseDir) throws IOException {
+    public ShellTools(final Path baseDir) throws IOException {
         this(baseDir, DEFAULT_OUTPUT_LIMIT);
     }
 
@@ -74,7 +74,7 @@ public class ShellTools extends AbstractTool {
      * @param outputLimit the maximum number of bytes to return for stdout/stderr (default 2048)
      * @throws IOException if the base directory is invalid
      */
-    public ShellTools(final String baseDir, final int outputLimit) throws IOException {
+    public ShellTools(final Path baseDir, final int outputLimit) throws IOException {
         super(baseDir);
         this.outputLimit = Math.max(1, outputLimit);
     }

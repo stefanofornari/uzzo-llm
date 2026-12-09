@@ -30,7 +30,7 @@ Output returned to the caller is truncated at a configurable limit (default 2 KB
 ## In-Scope Capabilities
 * **Shell tool class**:
   - [ ] A public class `ShellTools` (or `ShellTool`) with `@Tool` annotated method(s)
-  - [ ] Constructor takes `baseDir` (String or Path) and optional `outputLimit` (int, default 2048)
+  - [ ] Constructor takes `baseDir` as `java.nio.file.Path` and optional `outputLimit` (int, default 2048)
   - [ ] Single `@Tool` method `execute(command: String)` returning a result object with `stdout`, `stderr`, `exitCode`
   - [ ] Uses unix4j (`org.unix4j:unix4j-command:0.6`) to execute pipe-only command strings
   - [ ] Supports commands: cat, cd, cut, echo, find, grep, head, ls, sed, sort, tail, uniq, wc, xargs

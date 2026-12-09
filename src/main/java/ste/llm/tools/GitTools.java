@@ -98,7 +98,7 @@ public class GitTools extends AbstractTool {
      *
      * @throws IOException if the directory can not be accessed
      */
-    public GitTools(final String basedir) throws IOException {
+    public GitTools(final Path basedir) throws IOException {
         this(basedir, DEFAULT_OUTPUT_LIMIT);
     }
 
@@ -110,7 +110,7 @@ public class GitTools extends AbstractTool {
      *
      * @throws IOException if the directory can not be accessed
      */
-    public GitTools(final String basedir, final int outputLimit) throws IOException {
+    public GitTools(final Path basedir, final int outputLimit) throws IOException {
         this(basedir, null, null, null, outputLimit);
     }
 
@@ -126,7 +126,7 @@ public class GitTools extends AbstractTool {
      *
      * @throws IOException if the directory can not be accessed
      */
-    public GitTools(final String basedir, final String allowedUrl,
+    public GitTools(final Path basedir, final String allowedUrl,
                     final String username, final String token,
                     final int outputLimit) throws IOException {
         super(basedir);

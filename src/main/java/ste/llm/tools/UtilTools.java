@@ -21,6 +21,7 @@ import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 import dev.langchain4j.exception.ToolExecutionException;
 import java.io.IOException;
+import java.nio.file.Path;
 import static ste.llm.tools.ToolPolicy.Policy.READONLY;
 
 /**
@@ -29,7 +30,7 @@ import static ste.llm.tools.ToolPolicy.Policy.READONLY;
 public class UtilTools extends AbstractTool {
 
     public UtilTools() throws IOException {
-        super(".");
+        super(Path.of("."));
     }
 
     /**

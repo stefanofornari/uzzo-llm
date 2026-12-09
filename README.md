@@ -49,8 +49,8 @@ Add the dependency to your project (once published):
 ## Tools Reference
 
 All tools implement `ste.llm.tools.Tool` and are annotated with `@ToolPolicy`
-indicating whether they are `READONLY` or `READWRITE`. Tools are constructed
-with a base directory that scopes all file paths.
+indicating whether they are `READONLY` or `READWRITE`. Tools that take a base
+directory use `java.nio.file.Path`; the base directory scopes all file paths.
 
 ### ShellTools
 
@@ -72,7 +72,9 @@ and size metadata. Output is truncated at 2 KB by default (configurable).
 
 **Example:**
 ```java
-ShellTools shell = new ShellTools("/project");
+import java.nio.file.Path;
+
+ShellTools shell = new ShellTools(Path.of("/project"));
 ShellResult r = shell.execute("cat src/Main.java | grep -i class | head -5");
 ```
 
@@ -94,7 +96,9 @@ directory and validated to prevent directory traversal.
 
 **Example:**
 ```java
-FileSystemTools fs = new FileSystemTools("/project");
+import java.nio.file.Path;
+
+FileSystemTools fs = new FileSystemTools(Path.of("/project"));
 String content = fs.readFile("src/Main.java");
 List<String> matches = fs.findFiles("src", ".*\\.java");
 fs.createFile("README.md", "# Project");
@@ -109,11 +113,11 @@ operations only talk to a pre-configured allowed URL with provided credentials.
 **Constructors:**
 ```java
 // Local-only
-GitTools(String basedir)
-GitTools(String basedir, int outputLimit)
+GitTools(Path basedir)
+GitTools(Path basedir, int outputLimit)
 
 // Local + remote
-GitTools(String basedir, String allowedUrl, String username, String token, int outputLimit)
+GitTools(Path basedir, String allowedUrl, String username, String token, int outputLimit)
 ```
 
 | Tool | Policy | Description |
@@ -133,7 +137,9 @@ GitTools(String basedir, String allowedUrl, String username, String token, int o
 
 **Example:**
 ```java
-GitTools git = new GitTools("/project");
+import java.nio.file.Path;
+
+GitTools git = new GitTools(Path.of("/project"));
 git.add(List.of("src/Main.java"));
 git.commit("Update main class");
 git.push("origin", "main", false);

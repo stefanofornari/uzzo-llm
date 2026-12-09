@@ -41,7 +41,7 @@ import static ste.llm.tools.ToolPolicy.Policy.READWRITE;
  */
 public class FileSystemTools extends AbstractTool {
 
-    public FileSystemTools(final String basedir) throws IOException {
+    public FileSystemTools(final Path basedir) throws IOException {
         super(basedir);
     }
 
