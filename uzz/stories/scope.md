@@ -10,6 +10,7 @@ Functional domains:
 - **shell**: Provides a `Shell` tool that executes Unix command pipelines using unix4j, returning structured results with stdout, stderr, and exit code. No dependency on uzzo-mcp concepts (sessions, grants, sandbox).
 - **filesystem**: Provides file system operations (read, write, find, search, list, create, delete) with policy-based access control (READONLY, READWRITE).
 - **git**: Provides `GitTools`, git status, history, commit, branch and remote operations in pure Java with Eclipse JGit. Domain scope: `git/scope.md`.
+- **resources**: Provides the `@ToolResources` annotation with which tools declare the environment variables and system properties they require access to, for a sandbox to enforce. Domain scope: `resources/scope.md`.
 
 ## In-Scope Capabilities
 
@@ -35,6 +36,10 @@ Functional domains:
   - [ ] `GitTools` with one `@Tool` method per operation and a `@ToolPolicy` each
   - [ ] Constructor takes the repository base directory as `Path`
   - [ ] Local read and write operations; fetch, fast-forward pull and push over HTTPS
+
+* **resources** (details in `resources/scope.md`):
+  - [ ] `@ToolResources` / `@ToolResource` annotation to declare environment variables and system properties, on tool classes and `@Tool` methods
+  - [ ] Existing tools declare the resources they really require access to
 
 ## Out-of-Scope / Future Enhancements
 * Persistent working directory across calls (`cd` that sticks)

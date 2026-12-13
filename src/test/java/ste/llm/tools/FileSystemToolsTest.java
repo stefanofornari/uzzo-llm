@@ -98,4 +98,10 @@ class FileSystemToolsTest {
 
         then(tools.basedir()).isEqualTo(tempDir.toAbsolutePath().toString());
     }
+
+    @Test
+    public void declares_no_resources() {
+        then(DeclaredResourcesTest.declared(FileSystemTools.class, ResourceType.VARIABLES)).isEmpty();
+        then(DeclaredResourcesTest.declared(FileSystemTools.class, ResourceType.PROPERTIES)).isEmpty();
+    }
 }

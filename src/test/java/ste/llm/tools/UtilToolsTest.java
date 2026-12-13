@@ -36,4 +36,10 @@ public class UtilToolsTest {
         then(util.echo("bye bye universe")).isEqualTo("bye bye universe");
         then(util.echo(null)).isEqualTo("null");
     }
+
+    @Test
+    public void declares_no_resources() {
+        then(DeclaredResourcesTest.declared(UtilTools.class, ResourceType.VARIABLES)).isEmpty();
+        then(DeclaredResourcesTest.declared(UtilTools.class, ResourceType.PROPERTIES)).isEmpty();
+    }
 }

@@ -1,0 +1,69 @@
+/*
+ * Copyright 2026 Uzzo LLM project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package ste.llm.tools;
+
+import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import static org.assertj.core.api.BDDAssertions.then;
+import org.junit.jupiter.api.Test;
+import static ste.llm.tools.DeclaredResourcesTest.declared;
+import static ste.llm.tools.DeclaredResourcesTest.declaredOnClass;
+import static ste.llm.tools.ResourceType.PROPERTIES;
+import static ste.llm.tools.ResourceType.VARIABLES;
+
+/**
+ * Checks the resources declared by GitTools (see notes.md of US-000020).
+ */
+public class GitToolsResourcesTest {
+
+    @Test
+    public void declares_variables() {
+        then(declared(GitTools.class, VARIABLES)).containsExactlyInAnyOrder(
+            "GIT_TRACE_PERFORMANCE", "GIT_CONFIG_NOSYSTEM", "XDG_CONFIG_HOME", "PATH",
+            "HOME", "HOMEDRIVE", "HOMEPATH", "HOMESHARE", "GIT_HTTP_USER_AGENT"
+        );
+    }
+
+    @Test
+    public void declares_properties() {
+        then(declared(GitTools.class, PROPERTIES)).containsExactlyInAnyOrder(
+            "user.home", "os.name", "java.vendor", "java.version", "native.encoding",
+            "REVWALK_USE_PRIORITY_QUEUE", "org.eclipse.jgit.util.sha1.implementation",
+            "org.eclipse.jgit.util.sha1.detectCollision", "jgit.fs.debug",
+            "java.library.path", "jgit.usecygpath", "http.maxRedirects", "https.protocols"
+        );
+    }
+
+    @Test
+    public void declares_http_resources_on_network_operations_only() {
+        for (final String name : new String[] {"fetch", "pull", "push"}) {
+            final Method m = Arrays.stream(GitTools.class.getDeclaredMethods())
+                .filter(x -> x.getName().equals(name) && x.isAnnotationPresent(dev.langchain4j.agent.tool.Tool.class))
+                .findFirst().orElseThrow();
+            then(m.getAnnotation(ToolResources.class)).as(name).isNotNull();
+        }
+        then(declaredOnClass(GitTools.class, VARIABLES)).doesNotContain("GIT_HTTP_USER_AGENT");
+        then(declaredOnClass(GitTools.class, PROPERTIES)).doesNotContain("http.maxRedirects", "https.protocols");
+    }
+
+    @Test
+    public void does_not_replace_the_system_reader() throws Exception {
+        then(Files.readString(Path.of("src/main/java/ste/llm/tools/GitTools.java")))
+            .doesNotContain("SystemReader");
+    }
+}
