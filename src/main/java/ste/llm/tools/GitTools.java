@@ -78,6 +78,18 @@ import static ste.llm.tools.ToolPolicy.Policy.READWRITE;
  * repository URL given by the application, with the credentials given by the
  * application.
  */
+@ToolResources({
+    @ToolResource(type = ResourceType.VARIABLES, names = {
+        "GIT_TRACE_PERFORMANCE", "GIT_CONFIG_NOSYSTEM", "XDG_CONFIG_HOME", "PATH",
+        "HOME", "HOMEDRIVE", "HOMEPATH", "HOMESHARE"
+    }),
+    @ToolResource(type = ResourceType.PROPERTIES, names = {
+        "user.home", "os.name", "java.vendor", "java.version", "native.encoding",
+        "REVWALK_USE_PRIORITY_QUEUE", "org.eclipse.jgit.util.sha1.implementation",
+        "org.eclipse.jgit.util.sha1.detectCollision", "jgit.fs.debug",
+        "java.library.path", "jgit.usecygpath"
+    })
+})
 public class GitTools extends AbstractTool {
 
     /** default maximum size of a tool result, in bytes */
@@ -393,6 +405,10 @@ public class GitTools extends AbstractTool {
     }
 
     @Tool(name = "GitFetch", value = "Fetch new commits and branches from a remote")
+    @ToolResources({
+        @ToolResource(type = ResourceType.VARIABLES, names = {"GIT_HTTP_USER_AGENT"}),
+        @ToolResource(type = ResourceType.PROPERTIES, names = {"http.maxRedirects", "https.protocols"})
+    })
     @ToolPolicy(READWRITE)
     public String fetch(
         @P(value = "name of a configured remote, default origin", required = false)
@@ -413,6 +429,10 @@ public class GitTools extends AbstractTool {
     }
 
     @Tool(name = "GitPull", value = "Update the current branch from its upstream, fast-forward only")
+    @ToolResources({
+        @ToolResource(type = ResourceType.VARIABLES, names = {"GIT_HTTP_USER_AGENT"}),
+        @ToolResource(type = ResourceType.PROPERTIES, names = {"http.maxRedirects", "https.protocols"})
+    })
     @ToolPolicy(READWRITE)
     public String pull() {
         return execute("⬇️ Pulling", repository -> {
@@ -448,6 +468,10 @@ public class GitTools extends AbstractTool {
     }
 
     @Tool(name = "GitPush", value = "Push a local branch to the branch with the same name on a remote. With force=true the remote history is OVERWRITTEN and commits can be lost.")
+    @ToolResources({
+        @ToolResource(type = ResourceType.VARIABLES, names = {"GIT_HTTP_USER_AGENT"}),
+        @ToolResource(type = ResourceType.PROPERTIES, names = {"http.maxRedirects", "https.protocols"})
+    })
     @ToolPolicy(READWRITE)
     public String push(
         @P(value = "name of a configured remote, default origin", required = false)

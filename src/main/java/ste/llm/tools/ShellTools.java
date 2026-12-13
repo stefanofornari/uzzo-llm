@@ -42,6 +42,9 @@ import java.util.regex.Pattern;
  * construction time. The cd command changes the working directory for the
  * duration of the pipeline only.
  */
+@ToolResources(
+    @ToolResource(type = ResourceType.PROPERTIES, names = {"line.separator", "os.name", "user.home"})
+)
 public class ShellTools extends AbstractTool {
 
     private static final int DEFAULT_OUTPUT_LIMIT = 2048;
