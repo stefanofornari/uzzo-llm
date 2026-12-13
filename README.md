@@ -70,6 +70,14 @@ ShellResult execute(@P("Unix command or pipeline to execute") String command)
 **Returns:** `ShellResult` with `stdout`, `stderr`, `exitCode`, `truncated`,
 and size metadata. Output is truncated at 2 KB by default (configurable).
 
+**Required Environment Access:**
+
+ShellTools declares access to the following system properties via `@ToolResources`:
+
+| Type | Names |
+|------|-------|
+| System Properties | `line.separator`, `os.name`, `user.home` |
+
 **Example:**
 ```java
 import java.nio.file.Path;
@@ -134,6 +142,15 @@ GitTools(Path basedir, String allowedUrl, String username, String token, int out
 | `GitFetch` | READWRITE | Fetch from remote (default `origin`) |
 | `GitPull` | READWRITE | Fast-forward pull from upstream |
 | `GitPush` | READWRITE | Push branch to remote (`force=true` overwrites remote history) |
+
+**Required Environment Access:**
+
+GitTools declares access to the following environment variables and system properties via `@ToolResources`:
+
+| Type | Names |
+|------|-------|
+| Environment Variables | `GIT_TRACE_PERFORMANCE`, `GIT_CONFIG_NOSYSTEM`, `XDG_CONFIG_HOME`, `PATH`, `HOME`, `HOMEDRIVE`, `HOMEPATH`, `HOMESHARE`, `GIT_HTTP_USER_AGENT` (fetch, pull, push) |
+| System Properties | `user.home`, `os.name`, `java.vendor`, `java.version`, `native.encoding`, `REVWALK_USE_PRIORITY_QUEUE`, `org.eclipse.jgit.util.sha1.implementation`, `org.eclipse.jgit.util.sha1.detectCollision`, `jgit.fs.debug`, `java.library.path`, `jgit.usecygpath`, `http.maxRedirects` (fetch, pull, push), `https.protocols` (fetch, pull, push) |
 
 **Example:**
 ```java
