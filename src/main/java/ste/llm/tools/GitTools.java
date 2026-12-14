@@ -97,6 +97,7 @@ public class GitTools extends AbstractTool {
 
     private static final String DEFAULT_REMOTE = "origin";
     private static final int DEFAULT_LOG_COUNT = 20;
+    private static final String DEFAULT_INITIAL_BRANCH = "main";
 
     private final int outputLimit;
     private final AllowedRepository allowed;
@@ -180,6 +181,17 @@ public class GitTools extends AbstractTool {
                 result.append("\nworking tree clean");
             }
             return result.toString();
+        });
+    }
+
+    @Tool(name = "GitInit", value = "Initialize a new Git repository at the base directory")
+    @ToolPolicy(READWRITE)
+    public String init(
+        @P(value = "initial branch name, default main", required = false)
+        final String initialBranch
+    ) {
+        return execute("🆕 Initializing git repository", repository -> {
+            throw new ToolExecutionException("repository already exists at " + basepath);
         });
     }
 
