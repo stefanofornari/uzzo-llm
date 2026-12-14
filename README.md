@@ -130,6 +130,7 @@ GitTools(Path basedir, String allowedUrl, String username, String token, int out
 
 | Tool | Policy | Description |
 |------|--------|-------------|
+| `GitInit` | READWRITE | Initialize a new repository at the base directory (fails if repo exists) |
 | `GitStatus` | READONLY | Show branch, staged/unstaged/untracked/conflicting files |
 | `GitDiff` | READONLY | Show unified diff (unstaged by default, `staged=true` for staged) |
 | `GitLog` | READONLY | List latest commits (`count`, `path` optional) |
@@ -156,10 +157,15 @@ GitTools declares access to the following environment variables and system prope
 ```java
 import java.nio.file.Path;
 
+// Use the tools on an existing repository
 GitTools git = new GitTools(Path.of("/project"));
 git.add(List.of("src/Main.java"));
 git.commit("Update main class");
 git.push("origin", "main", false);
+
+// Initialize a new repository (requires the base dir to exist, not be a repo)
+GitTools git = new GitTools(Path.of("/project"));
+git.init("main"); // optional branch name
 ```
 
 ### UtilTools
