@@ -29,7 +29,7 @@ Names were derived by static analysis of JGit 7.8.1 (tag `v7.8.1.202611041320-r`
 - `XDG_CACHE_HOME`: unused outside `SystemReader`.
 - `GIT_SSH`: SSH is not supported.
 - `GIT_AUTHOR_*`, `GIT_COMMITTER_*`, `user.name`, `user.email` fallbacks: not reached, identity is explicit.
-- `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`: only read by `readEnvironment()`, never called.
+- `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`: only read by `readEnvironment()`, never called, except by `init` (`InitCommand`), where they are declared on the method: see git/US-000022.
 - `jgit.usemsys2bash`, `line.separator` (`ThrowingPrintWriter`, unused), S3 properties.
 - Accesses made by JDK classes (`ProxySelector`, `java.util.logging`).
 

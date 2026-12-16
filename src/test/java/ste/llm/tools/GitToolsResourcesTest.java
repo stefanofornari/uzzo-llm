@@ -35,7 +35,9 @@ public class GitToolsResourcesTest {
     public void declares_variables() {
         then(declared(GitTools.class, VARIABLES)).containsExactlyInAnyOrder(
             "GIT_TRACE_PERFORMANCE", "GIT_CONFIG_NOSYSTEM", "XDG_CONFIG_HOME", "PATH",
-            "HOME", "HOMEDRIVE", "HOMEPATH", "HOMESHARE", "GIT_HTTP_USER_AGENT"
+            "HOME", "HOMEDRIVE", "HOMEPATH", "HOMESHARE", "GIT_HTTP_USER_AGENT",
+            "GIT_DIR", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+            "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_CEILING_DIRECTORIES"
         );
     }
 
@@ -59,6 +61,14 @@ public class GitToolsResourcesTest {
         }
         then(declaredOnClass(GitTools.class, VARIABLES)).doesNotContain("GIT_HTTP_USER_AGENT");
         then(declaredOnClass(GitTools.class, PROPERTIES)).doesNotContain("http.maxRedirects", "https.protocols");
+    }
+
+    @Test
+    public void declares_repository_location_variables_on_init_only() throws Exception {
+        final Method init = GitTools.class.getDeclaredMethod("init", String.class);
+        then(init.getAnnotation(ToolResources.class)).isNotNull();
+        then(declaredOnClass(GitTools.class, VARIABLES))
+            .doesNotContain("GIT_DIR", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY", "GIT_WORK_TREE");
     }
 
     @Test
