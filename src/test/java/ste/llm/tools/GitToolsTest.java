@@ -186,13 +186,15 @@ class GitToolsTest extends GitTestSupport {
 
     @Test
     void init_does_not_obey_environment_redirection() throws Exception {
-        // JGit's InitCommand reads GIT_DIR and GIT_WORK_TREE: GitTools must not
+        // InitCommand reads GIT_DIR and GIT_WORK_TREE: the directories given explicitly win
         final Path elsewhere = Files.createDirectories(tmp.resolve("elsewhere"));
         final SystemReader current = SystemReader.getInstance();
         SystemReader.setInstance(new SystemReader.Delegate(current) {
             @Override
             public String getenv(final String name) {
-                return "GIT_DIR".equals(name) ? elsewhere.resolve("git").toString() : super.getenv(name);
+                if ("GIT_DIR".equals(name)) return elsewhere.resolve("git").toString();
+                if ("GIT_WORK_TREE".equals(name)) return elsewhere.resolve("wt").toString();
+                return super.getenv(name);
             }
         });
         try {
@@ -202,6 +204,8 @@ class GitToolsTest extends GitTestSupport {
 
             then(dir.resolve(".git")).isDirectory();
             then(elsewhere.resolve("git")).doesNotExist();
+            then(elsewhere.resolve("wt")).doesNotExist();
+            then(dir.resolve(".git/objects")).isDirectory();
         } finally {
             SystemReader.setInstance(current);
         }
