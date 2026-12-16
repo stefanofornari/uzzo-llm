@@ -153,6 +153,12 @@ GitTools declares access to the following environment variables and system prope
 | Environment Variables | `GIT_TRACE_PERFORMANCE`, `GIT_CONFIG_NOSYSTEM`, `XDG_CONFIG_HOME`, `PATH`, `HOME`, `HOMEDRIVE`, `HOMEPATH`, `HOMESHARE`, `GIT_HTTP_USER_AGENT` (fetch, pull, push) |
 | System Properties | `user.home`, `os.name`, `java.vendor`, `java.version`, `native.encoding`, `REVWALK_USE_PRIORITY_QUEUE`, `org.eclipse.jgit.util.sha1.implementation`, `org.eclipse.jgit.util.sha1.detectCollision`, `jgit.fs.debug`, `java.library.path`, `jgit.usecygpath`, `http.maxRedirects` (fetch, pull, push), `https.protocols` (fetch, pull, push) |
 
+Some tools require more environment values as per the table below:
+
+| Tool | Type | Names |
+|------|------|-------|
+| GitInit | Environment Variables | `GIT_DIR`, `GIT_COMMON_DIR`, `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, `GIT_CEILING_DIRECTORIES` |
+
 **Example:**
 ```java
 import java.nio.file.Path;
