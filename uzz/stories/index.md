@@ -29,6 +29,7 @@ Domain scope: `git/scope.md`
 | US-000016 | Authenticate to the Remote with a Token | WIP |
 | US-000017 | Pull New Commits Fast-Forward Only | WIP |
 | US-000018 | Push a Branch | WIP |
+| US-000022 | Initialize a Repository | WIP |
 
 ## resources
 Domain scope: `resources/scope.md`
