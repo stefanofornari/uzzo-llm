@@ -192,6 +192,13 @@ public class GitTools extends AbstractTool {
     }
 
     @Tool(name = "GitInit", value = "Initialize a new Git repository at the base directory")
+    @ToolResources({
+        // read by InitCommand through readEnvironment()
+        @ToolResource(type = ResourceType.VARIABLES, names = {
+            "GIT_DIR", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+            "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_CEILING_DIRECTORIES"
+        })
+    })
     @ToolPolicy(READWRITE)
     public String init(
         @P(value = "initial branch name, default main", required = false)
@@ -200,14 +207,19 @@ public class GitTools extends AbstractTool {
         return run("🆕 Initializing git repository", () -> {
             final String branch = (initialBranch == null || initialBranch.isBlank())
                 ? DEFAULT_INITIAL_BRANCH : initialBranch.strip();
-            if (!Repository.isValidRefName(Constants.R_HEADS + branch)) {
-                throw new ToolExecutionException("invalid branch name " + branch);
-            }
             if (Files.exists(basepath.resolve(Constants.DOT_GIT), LinkOption.NOFOLLOW_LINKS)
                 || RepositoryCache.FileKey.isGitRepository(basepath.toFile(), FS.DETECTED)) {
                 throw new ToolExecutionException("a git repository already exists at " + basepath);
             }
-            new SandboxedRepository.Opener().create(basepath, branch).close();
+            // the directories and the branch are set explicitly, so that neither the
+            // environment (GIT_DIR, GIT_WORK_TREE) nor the user configuration
+            // (init.defaultBranch), which InitCommand also reads, decide them
+            Git.init()
+                .setDirectory(basepath.toFile())
+                .setGitDir(basepath.resolve(Constants.DOT_GIT).toFile())
+                .setInitialBranch(branch)
+                .call()
+                .close();
 
             return "initialized an empty git repository at " + basepath + " on branch " + branch;
         });

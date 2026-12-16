@@ -23,7 +23,6 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
-import org.eclipse.jgit.api.errors.InvalidRefNameException;
 import org.eclipse.jgit.errors.ConfigInvalidException;
 import org.eclipse.jgit.internal.storage.file.FileRepository;
 import org.eclipse.jgit.lib.Config;
@@ -83,29 +82,6 @@ class SandboxedRepository extends FileRepository {
             }
 
             throw new IllegalArgumentException(root + " is not the root of a git repository");
-        }
-
-        /**
-         * Creates a new non bare repository rooted in the given directory.
-         * Unlike JGit's InitCommand, neither the environment (GIT_DIR,
-         * GIT_WORK_TREE...) nor the user configuration (init.defaultBranch) are
-         * consulted.
-         *
-         * @param root the directory of the working tree
-         * @param initialBranch the name of the initial branch
-         */
-        Repository create(final Path root, final String initialBranch)
-                throws IOException, InvalidRefNameException {
-            final SandboxedRepository repository = new SandboxedRepository(
-                new FileRepositoryBuilder()
-                    .setGitDir(root.resolve(".git").toFile())
-                    .setWorkTree(root.toFile())
-                    .setInitialBranch(initialBranch)
-                    .setFS(new Shells().none(FS.DETECTED))
-                    .setup()
-            );
-            repository.create(false);
-            return repository;
         }
     }
 
