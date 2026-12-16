@@ -5,11 +5,12 @@
 The git domain provides LangChain4j tools for git, implemented in pure Java with Eclipse JGit (no external `git` process is needed to run operations). A `GitTools` class exposes one `@Tool` method per operation, each with its own `@ToolPolicy`, following the style of `FileSystemTools`.
 
 ### Repository
-The base directory given to the constructor is the repository root. Construction fails if it is not a non-bare git repository. Parent directories are never searched. `clone` and `init` are not provided: the application prepares the repository.
+The base directory given to the constructor is the repository root and must be an existing directory. Every tool except GitInit fails, with a readable error, if it is not the root of a non-bare git repository. Parent directories are never searched. `clone` is not provided: the application prepares the repository, or the assistant creates an empty one with GitInit.
 
 ### Operations
 | Tool | Policy | Behaviour |
 |------|--------|-----------|
+| GitInit | READWRITE | create an empty repository in the base directory; initial branch given or `main`; fails if one already exists |
 | GitStatus | READONLY | current branch, staged, unstaged, untracked and conflicting files |
 | GitDiff | READONLY | unstaged or staged changes, optionally limited to a path |
 | GitLog | READONLY | latest commits (default 20), optionally limited to a path |
@@ -57,6 +58,7 @@ Author and committer come from the git configuration; the commit fails if none i
 * **Local read**:
   - [ ] GitStatus, GitDiff, GitLog, GitShow, GitBranchList
 * **Local write**:
+  - [ ] GitInit (initial branch `main` by default; never driven by the environment or the user configuration)
   - [ ] GitAdd, GitCommit, GitBranchCreate, GitCheckout (with `force`)
 * **Remote**:
   - [ ] GitFetch, GitPull (fast-forward only), GitPush (with `force`)
@@ -68,7 +70,7 @@ Author and committer come from the git configuration; the commit fails if none i
   - [x] JGit license and notice in `docs/eclipse-jgit/`
 
 ## Out-of-Scope / Future Enhancements
-* `clone` and `init`
+* `clone`
 * SSH remotes (needs `org.eclipse.jgit.ssh.apache` and key handling)
 * Merge, including a merging pull; rebase; cherry-pick; conflict resolution
 * Reset, revert, unstage, restoring single files

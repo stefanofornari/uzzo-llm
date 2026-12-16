@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.TreeSet;
+import java.util.concurrent.Callable;
 import org.eclipse.jgit.api.AddCommand;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.ListBranchCommand;
@@ -50,6 +51,7 @@ import org.eclipse.jgit.lib.ObjectReader;
 import org.eclipse.jgit.lib.PersonIdent;
 import org.eclipse.jgit.lib.Ref;
 import org.eclipse.jgit.lib.Repository;
+import org.eclipse.jgit.lib.RepositoryCache;
 import org.eclipse.jgit.lib.SubmoduleConfig.FetchRecurseSubmodulesMode;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.revwalk.RevWalk;
@@ -67,6 +69,7 @@ import org.eclipse.jgit.treewalk.CanonicalTreeParser;
 import org.eclipse.jgit.treewalk.EmptyTreeIterator;
 import org.eclipse.jgit.treewalk.FileTreeIterator;
 import org.eclipse.jgit.treewalk.filter.PathFilter;
+import org.eclipse.jgit.util.FS;
 import static ste.llm.tools.ToolPolicy.Policy.READONLY;
 import static ste.llm.tools.ToolPolicy.Policy.READWRITE;
 
@@ -107,7 +110,8 @@ public class GitTools extends AbstractTool {
     /**
      * Local operations only, with the default output limit.
      *
-     * @param basedir the root of the git repository
+     * @param basedir the root of the git repository, which does not need to
+     *        exist yet if it is going to be created by {@link #init(String)}
      *
      * @throws IOException if the directory can not be accessed
      */
@@ -154,7 +158,10 @@ public class GitTools extends AbstractTool {
         this.username = username;
         this.token = token;
 
-        new SandboxedRepository.Opener().open(basepath).close(); // fail early
+        // NOTE: the repository is not required to exist: GitInit creates it
+        if (!Files.isDirectory(basepath)) {
+            throw new IllegalArgumentException(basepath + " is not a directory");
+        }
     }
 
     @Tool(name = "GitStatus", value = "Show the current branch and the staged, unstaged, untracked and conflicting files")
@@ -190,8 +197,19 @@ public class GitTools extends AbstractTool {
         @P(value = "initial branch name, default main", required = false)
         final String initialBranch
     ) {
-        return execute("🆕 Initializing git repository", repository -> {
-            throw new ToolExecutionException("repository already exists at " + basepath);
+        return run("🆕 Initializing git repository", () -> {
+            final String branch = (initialBranch == null || initialBranch.isBlank())
+                ? DEFAULT_INITIAL_BRANCH : initialBranch.strip();
+            if (!Repository.isValidRefName(Constants.R_HEADS + branch)) {
+                throw new ToolExecutionException("invalid branch name " + branch);
+            }
+            if (Files.exists(basepath.resolve(Constants.DOT_GIT), LinkOption.NOFOLLOW_LINKS)
+                || RepositoryCache.FileKey.isGitRepository(basepath.toFile(), FS.DETECTED)) {
+                throw new ToolExecutionException("a git repository already exists at " + basepath);
+            }
+            new SandboxedRepository.Opener().create(basepath, branch).close();
+
+            return "initialized an empty git repository at " + basepath + " on branch " + branch;
         });
     }
 
@@ -534,9 +552,17 @@ public class GitTools extends AbstractTool {
      * and output limit.
      */
     private String execute(final String message, final Operation operation) {
+        return run(message, () -> {
+            try (Repository repository = new SandboxedRepository.Opener().open(basepath)) {
+                return operation.run(repository);
+            }
+        });
+    }
+
+    private String run(final String message, final Callable<String> operation) {
         progress(message);
-        try (Repository repository = new SandboxedRepository.Opener().open(basepath)) {
-            return truncate(operation.run(repository));
+        try {
+            return truncate(operation.call());
         } catch (Exception x) {
             String error = String.valueOf(x.getMessage());
             if (token != null && !token.isEmpty()) {
