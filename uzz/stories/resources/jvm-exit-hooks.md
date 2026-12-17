@@ -3,7 +3,7 @@
 Decision record for the `resources` domain. Status: decided, to be turned into stories.
 
 ## Problem
-`GitTools` fails under the sandbox. `GitInit` is denied with `Denied ("java.lang.RuntimePermission" "shutdownHooks")`, because shutdown hooks are never granted to tool code (`uzzo-mcp/US-000021`, `DenyByDefaultTest`).
+`GitTools` fails under the sandbox. `GitInit` is denied with `Denied ("java.lang.RuntimePermission" "shutdownHooks")`, because shutdown hooks are never granted to tool code (`uzzo-mcp/resources/US-000021`, `DenyByDefaultTest`).
 
 ## Cause (read in the JGit source)
 - `Runtime.addShutdownHook` is called in one place only, `CleanupService.register`, called from the constructor of the enum singleton `org.eclipse.jgit.internal.util.ShutdownHook`.
@@ -25,7 +25,7 @@ If the hooks never run, the only visible effect is a stale `.lock` file when the
 3. **A grant**, the same way environment variables are handled: a resource `jvm` with an operation `e` (execute: run protected methods in the sandbox JVM, next to `ro`, `rw` and `r`), declared by the tool with `@ToolResource` and listed in the tool grant file (`config/tool-grants.json`) like `varenv` and `sysprops`, so a tool gets the permission only when the file allows it for that tool class.
 
 ## Decision
-Option 3. Options 1 and 2 stay as the fallback and as a comparison: 2 is the strictest, 1 is the smallest. If the hook is granted, the sandbox allows `RuntimePermission shutdownHooks` only for a call whose session holds the `jvm:e` grant, like the other grants (`uzzo-mcp/US-000024`, `uzzo-mcp/US-000025`).
+Option 3. Options 1 and 2 stay as the fallback and as a comparison: 2 is the strictest, 1 is the smallest. If the hook is granted, the sandbox allows `RuntimePermission shutdownHooks` only for a call whose session holds the `jvm:e` grant, like the other grants (`uzzo-mcp/resources/US-000024`, `uzzo-mcp/resources/US-000025`).
 
 ## What this repository does
 Declaration only (see `scope.md`): `ResourceType.JVM`, the name `shutdownHooks`, and `GitTools` declaring it at class level. Grant file and enforcement are in the sandbox project, implemented by uzzo-mcp. Stories: `US-000019` (annotation) and `US-000020` (GitTools declaration).

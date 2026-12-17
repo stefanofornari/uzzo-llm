@@ -58,7 +58,7 @@ Author and committer come from the git configuration; the commit fails if none i
 * **Local read**:
   - [ ] GitStatus, GitDiff, GitLog, GitShow, GitBranchList
 * **Local write**:
-  - [ ] GitInit (initial branch `main` by default; never driven by the environment or the user configuration)
+  - [ ] GitInit (initial branch `main` by default; `GIT_DIR`, `GIT_WORK_TREE` and the user configuration never drive it; `GIT_OBJECT_DIRECTORY` and `GIT_COMMON_DIR` still apply when set in the application environment, a known gap, see `US-000022/notes.md`)
   - [ ] GitAdd, GitCommit, GitBranchCreate, GitCheckout (with `force`)
 * **Remote**:
   - [ ] GitFetch, GitPull (fast-forward only), GitPush (with `force`)
