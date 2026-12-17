@@ -36,8 +36,8 @@ Domain scope: `resources/scope.md`
 
 | id | title | status |
 |----|-------|--------|
-| US-000019 | Declare the Resources a Tool Requires Access To | DONE |
-| US-000020 | Declare the Resources Required by GitTools, FileSystemTools and UtilTools | DONE |
+| US-000019 | Declare the Resources a Tool Requires Access To | WIP |
+| US-000020 | Declare the Resources Required by GitTools, FileSystemTools and UtilTools | WIP |
 | US-000021 | Declare the Resources Required by ShellTools | DONE |
 
 ### Keywords
