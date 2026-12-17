@@ -18,6 +18,7 @@ package ste.llm.tools;
 import static org.assertj.core.api.BDDAssertions.then;
 import org.junit.jupiter.api.Test;
 import static ste.llm.tools.DeclaredResourcesTest.declared;
+import static ste.llm.tools.ResourceType.JVM;
 import static ste.llm.tools.ResourceType.PROPERTIES;
 import static ste.llm.tools.ResourceType.VARIABLES;
 
@@ -32,5 +33,6 @@ public class ShellToolsResourcesTest {
         then(declared(ShellTools.class, PROPERTIES)).containsExactlyInAnyOrder(
             "line.separator", "os.name", "user.home"
         );
+        then(declared(ShellTools.class, JVM)).isEmpty();
     }
 }

@@ -24,5 +24,7 @@ public enum ResourceType {
     /** Environment variables. */
     VARIABLES,
     /** System properties. */
-    PROPERTIES
+    PROPERTIES,
+    /** JVM-wide operations, such as registering exit hooks (name {@code shutdownHooks}). */
+    JVM
 }

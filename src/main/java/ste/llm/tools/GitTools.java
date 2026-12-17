@@ -91,7 +91,9 @@ import static ste.llm.tools.ToolPolicy.Policy.READWRITE;
         "REVWALK_USE_PRIORITY_QUEUE", "org.eclipse.jgit.util.sha1.implementation",
         "org.eclipse.jgit.util.sha1.detectCollision", "jgit.fs.debug",
         "java.library.path", "jgit.usecygpath"
-    })
+    }),
+    // JGit registers a JVM exit hook on first use (lock file and timestamp cleanup)
+    @ToolResource(type = ResourceType.JVM, names = {"shutdownHooks"})
 })
 public class GitTools extends AbstractTool {
 

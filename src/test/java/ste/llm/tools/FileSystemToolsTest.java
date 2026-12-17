@@ -103,5 +103,6 @@ class FileSystemToolsTest {
     public void declares_no_resources() {
         then(DeclaredResourcesTest.declared(FileSystemTools.class, ResourceType.VARIABLES)).isEmpty();
         then(DeclaredResourcesTest.declared(FileSystemTools.class, ResourceType.PROPERTIES)).isEmpty();
+        then(DeclaredResourcesTest.declared(FileSystemTools.class, ResourceType.JVM)).isEmpty();
     }
 }
