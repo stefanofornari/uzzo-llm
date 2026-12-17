@@ -41,5 +41,6 @@ public class UtilToolsTest {
     public void declares_no_resources() {
         then(DeclaredResourcesTest.declared(UtilTools.class, ResourceType.VARIABLES)).isEmpty();
         then(DeclaredResourcesTest.declared(UtilTools.class, ResourceType.PROPERTIES)).isEmpty();
+        then(DeclaredResourcesTest.declared(UtilTools.class, ResourceType.JVM)).isEmpty();
     }
 }

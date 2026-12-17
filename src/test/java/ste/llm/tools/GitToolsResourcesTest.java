@@ -23,6 +23,7 @@ import static org.assertj.core.api.BDDAssertions.then;
 import org.junit.jupiter.api.Test;
 import static ste.llm.tools.DeclaredResourcesTest.declared;
 import static ste.llm.tools.DeclaredResourcesTest.declaredOnClass;
+import static ste.llm.tools.ResourceType.JVM;
 import static ste.llm.tools.ResourceType.PROPERTIES;
 import static ste.llm.tools.ResourceType.VARIABLES;
 
@@ -49,6 +50,17 @@ public class GitToolsResourcesTest {
             "org.eclipse.jgit.util.sha1.detectCollision", "jgit.fs.debug",
             "java.library.path", "jgit.usecygpath", "http.maxRedirects", "https.protocols"
         );
+    }
+
+    @Test
+    public void declares_shutdown_hooks_at_class_level() {
+        then(declaredOnClass(GitTools.class, JVM)).containsExactly("shutdownHooks");
+        for (final Method m : GitTools.class.getDeclaredMethods()) {
+            final ToolResources r = m.getAnnotation(ToolResources.class);
+            if (r != null) {
+                then(Arrays.stream(r.value()).map(ToolResource::type)).as(m.getName()).doesNotContain(JVM);
+            }
+        }
     }
 
     @Test

@@ -20,6 +20,7 @@ package ste.llm.tools;
 import dev.langchain4j.agent.tool.Tool;
 import static org.assertj.core.api.BDDAssertions.then;
 import org.junit.jupiter.api.Test;
+import static ste.llm.tools.ResourceType.JVM;
 import static ste.llm.tools.ResourceType.PROPERTIES;
 import static ste.llm.tools.ResourceType.VARIABLES;
 
@@ -37,6 +38,14 @@ public class ToolResourcesTest {
         @ToolResource(type = VARIABLES, names = {"B"})
     })
     static class TwoVariableEntries {
+    }
+
+    @ToolResources({
+        @ToolResource(type = VARIABLES, names = {"A"}),
+        @ToolResource(type = PROPERTIES, names = {"x"}),
+        @ToolResource(type = JVM, names = {"shutdownHooks"})
+    })
+    static class VariablesPropertiesAndJvm {
     }
 
     static class Undeclared {
@@ -74,6 +83,32 @@ public class ToolResourcesTest {
         then(entries[0].names()).containsExactly("A", "B");
         then(entries[1].type()).isEqualTo(PROPERTIES);
         then(entries[1].names()).containsExactly("x");
+    }
+
+    @Test
+    public void class_declares_jvm_shutdown_hooks() {
+        final ToolResource[] entries =
+            VariablesPropertiesAndJvm.class.getAnnotation(ToolResources.class).value();
+
+        then(entries).hasSize(3);
+        then(entries[2].type()).isEqualTo(JVM);
+        then(entries[2].names()).containsExactly("shutdownHooks");
+    }
+
+    @Test
+    public void jvm_comes_next_to_variables_and_properties_in_declaration_order() {
+        final ToolResource[] entries =
+            VariablesPropertiesAndJvm.class.getAnnotation(ToolResources.class).value();
+
+        then(entries[0].type()).isEqualTo(VARIABLES);
+        then(entries[0].names()).containsExactly("A");
+        then(entries[1].type()).isEqualTo(PROPERTIES);
+        then(entries[1].names()).containsExactly("x");
+    }
+
+    @Test
+    public void resource_types_keep_variables_and_properties() {
+        then(ResourceType.values()).contains(VARIABLES, PROPERTIES, JVM);
     }
 
     @Test
