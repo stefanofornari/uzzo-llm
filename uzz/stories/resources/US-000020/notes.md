@@ -1,6 +1,6 @@
 # US-000020 Notes
 
-Names were derived by static analysis of JGit 7.8.1 (tag `v7.8.1.202611041320-r`), tracing the APIs `GitTools` calls. Repositories are opened with `FileRepositoryBuilder.setGitDir().setWorkTree().setFS().setup()` (no `readEnvironment()`), commit identity is an explicit `PersonIdent`, and there is no init, clone or SSH.
+Names were derived by static analysis of JGit 7.8.1 (tag `v7.8.1.202611041320-r`), tracing the APIs `GitTools` calls. Repositories are opened with `FileRepositoryBuilder.setGitDir().setWorkTree().setFS().setup()` (no `readEnvironment()`), commit identity is an explicit `PersonIdent`, and there is no clone or SSH. The only exception is `init`, which uses `InitCommand` and so reaches `readEnvironment()`.
 
 ## Declared at class level
 
@@ -25,12 +25,16 @@ Names were derived by static analysis of JGit 7.8.1 (tag `v7.8.1.202611041320-r`
 - variable `GIT_HTTP_USER_AGENT`
 - properties `http.maxRedirects`, `https.protocols` (HTTP transport)
 
+## Declared on `init` only
+
+- variables `GIT_DIR`, `GIT_COMMON_DIR`, `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, `GIT_CEILING_DIRECTORIES` (`InitCommand` through `readEnvironment()`)
+
 ## Analysed and not declared
 
 - `XDG_CACHE_HOME`: unused outside `SystemReader`.
 - `GIT_SSH`: SSH is not supported.
 - `GIT_AUTHOR_*`, `GIT_COMMITTER_*`, `user.name`, `user.email` fallbacks: not reached, identity is explicit.
-- `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`: only read by `readEnvironment()`, never called, except by `init` (`InitCommand`), where they are declared on the method: see git/US-000022.
+- `GIT_DIR`, `GIT_COMMON_DIR`, `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, `GIT_CEILING_DIRECTORIES`: only read by `readEnvironment()`, which only `init` (`InitCommand`) reaches. They are declared on `init` only (method level): see git/US-000022.
 - `jgit.usemsys2bash`, `line.separator` (`ThrowingPrintWriter`, unused), S3 properties.
 - Accesses made by JDK classes (`ProxySelector`, `java.util.logging`).
 

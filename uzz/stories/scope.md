@@ -51,7 +51,7 @@ Functional domains:
 * Timeout or interruption of running pipelines
 * Saving full output to a temporary directory (requires session context)
 * Integration with uzzo-mcp's session/grants/sandbox (belongs in uzzo-mcp)
-* Git: clone, init, SSH, merge, rebase, reset (see `git/scope.md`)
+* Git: clone, SSH, merge, rebase, reset (see `git/scope.md`)
 
 ## Technical Context & Infrastructure
 
