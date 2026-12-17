@@ -22,7 +22,7 @@ If the hooks never run, the only visible effect is a stale `.lock` file when the
 ## Options considered
 1. **Allow `shutdownHooks` always** (one line in `alwaysAllowed`, `DenyByDefaultTest` case flipped). Smallest change, but every tool can register hooks that run at JVM exit and keep its class loader alive. The sandbox cannot tell JGit's call from a tool's own, since a tool jar can define classes in any package.
 2. **Rewrite the call in the tool's bytecode**: `ToolClassLoader.defineClass` replaces `Runtime.addShutdownHook(Thread)` with a call to a server shim (`ToolRuntime.addShutdownHook(Runtime, Thread)`) that does nothing. `java.lang.Runtime` cannot be replaced (a non-bootstrap loader cannot define `java.*`, and `--patch-module java.base` would change the server too). Needs ASM (Java 21) and covers only direct calls, enough since reflection and method handles are already denied. Strictest: no tool can ever register a hook, and the enum initialises normally.
-3. **A grant**, the same way environment variables are handled: a resource `jvm` with an operation `e` (next to `ro`, `rw` and `r`), declared by the tool with `@ToolResource` and listed in the tool grant file (`config/tool-grants.json`) like `varenv` and `sysprops`, so a tool gets the permission only when the file allows it for that tool class.
+3. **A grant**, the same way environment variables are handled: a resource `jvm` with an operation `e` (execute: run protected methods in the sandbox JVM, next to `ro`, `rw` and `r`), declared by the tool with `@ToolResource` and listed in the tool grant file (`config/tool-grants.json`) like `varenv` and `sysprops`, so a tool gets the permission only when the file allows it for that tool class.
 
 ## Decision
 Option 3. Options 1 and 2 stay as the fallback and as a comparison: 2 is the strictest, 1 is the smallest. If the hook is granted, the sandbox allows `RuntimePermission shutdownHooks` only for a call whose session holds the `jvm:e` grant, like the other grants (`sandbox/US-000024`, `sandbox/US-000025`).
@@ -31,7 +31,7 @@ Option 3. Options 1 and 2 stay as the fallback and as a comparison: 2 is the str
 Declaration only (see `scope.md`): `ResourceType.JVM`, the name `shutdownHooks`, and `GitTools` declaring it at class level. Grant file and enforcement are in the sandbox project.
 
 ## Open points
-- Meaning and spelling of the operation `e` (assumed: exit hooks) and of the target.
+- Spelling of the target (`shutdownHooks` assumed). The operation `e` means "execute": executing protected methods in the sandbox JVM (confirmed by the user), so `jvm:e:shutdownHooks` grants calling `Runtime.addShutdownHook`.
 - The entry in the tool grant file (`config/tool-grants.json`, keyed by `<jar>!<tool class>`, then resource type, then mode, then exact names), assumed to be `"jvm": { "e": ["shutdownHooks"] }` next to `varenv` and `sysprops`.
 - How the declaration is written here: assumed a new `ResourceType.JVM`, with `@ToolResource(type = JVM, names = "shutdownHooks")`. The annotation has no mode, so the mode `e` would be derived by the sandbox from the type; to confirm.
 - Whether the grant is requested by the agent at registration (`jvm:e:...`) or taken from what the tool declares.
