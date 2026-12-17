@@ -39,6 +39,7 @@ Domain scope: `resources/scope.md`
 | US-000019 | Declare the Resources a Tool Requires Access To | DONE |
 | US-000020 | Declare the Resources Required by GitTools, FileSystemTools and UtilTools | DONE |
 | US-000021 | Declare the Resources Required by ShellTools | DONE |
+| US-000023 | Declare Exit Hooks (JVM Resource) and Use It in GitTools | TODO |
 
 ### Keywords
 - stories
