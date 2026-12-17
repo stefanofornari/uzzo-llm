@@ -34,7 +34,7 @@ Decisions:
 * Resource types other than variables, properties and JVM operations (files, hosts, ...)
 * JVM operations other than `shutdownHooks` (for example `Runtime.exit`, which stays never granted)
 * Always allowing `shutdownHooks`, and rewriting `Runtime.addShutdownHook` in tool bytecode (kept as fallbacks, see `jvm-exit-hooks.md`)
-* The grant file entry, the operation mode (`e`) and its enforcement (sandbox project, `sandbox/US-000021`, `US-000024`, `US-000025`)
+* The grant file entry, the operation mode (`e`) and its enforcement (sandbox project, implemented by uzzo-mcp: `uzzo-mcp/US-000021`, `uzzo-mcp/US-000024`, `uzzo-mcp/US-000025`)
 * A shared reader of declarations in uzzo-llm (the sandbox reads them by reflection)
 * A `SystemReader` delegate or any other JVM-wide override in `GitTools`
 * Validation of names against the real environment

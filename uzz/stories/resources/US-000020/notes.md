@@ -18,6 +18,7 @@ Names were derived by static analysis of JGit 7.8.1 (tag `v7.8.1.202611041320-r`
 | property | `org.eclipse.jgit.util.sha1.implementation`, `...sha1.detectCollision` | `SHA1` |
 | property | `jgit.fs.debug` | `FS` (only in a failure path) |
 | property | `java.library.path`, `jgit.usecygpath` | Cygwin support (Windows only) |
+| jvm | `shutdownHooks` | `CleanupService.register` via `ShutdownHook` and `FS.FileStoreAttributes` static initialiser (`Runtime.addShutdownHook`) |
 
 ## Declared on `fetch`, `pull`, `push` only
 
