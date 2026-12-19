@@ -34,6 +34,12 @@ Run the tests:
 mvn test
 ```
 
+### Sandbox friendly jar
+
+`mvn package` also builds the shaded jar `target/uzzo-llm-<version>-all.jar`. Right after shading, `ste.llm.build.JGitSandboxPatch` (a Byte Buddy build step) rewrites two JGit call sites in it so that the Git tools run under a SecurityManager based sandbox without extra grants: `Thread.setContextClassLoader(null)` in `WorkQueue` and the JVM shutdown hook in `CleanupService`. The build fails if either call is not found exactly once, for example after a JGit upgrade.
+
+Only the `-all` jar is patched. The plain jar uses the unpatched `org.eclipse.jgit` dependency, so sandboxed use needs the `-all` jar. It therefore contains modified JGit classes, see `docs/eclipse-jgit/MODIFICATIONS.md`.
+
 ## Usage
 
 Add the dependency to your project (once published):
