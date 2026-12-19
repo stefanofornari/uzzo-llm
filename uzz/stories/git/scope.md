@@ -45,7 +45,7 @@ The git tools never run external filters (`clean`, `smudge`, `process`) or repos
 Results are text. Failures throw `ToolExecutionException` with a readable message. Empty results are reported with a message, never as an empty string (langchain4j issue 4300). Output is truncated at a configurable limit (default 2048 bytes, never cutting a UTF-8 character) and says so, with the total size.
 
 ### Sandbox friendliness
-JGit does JVM-wide things (shutdown hook, thread-pool and context class loader changes in static initialisers) that the uzzo-mcp sandbox denies. Interim: `jvm` grants in the tool grants file. Proposed: patch two JGit call sites with Byte Buddy at build time, and propose the same upstream. Problem, evidence and plan are in `jgit-sandbox-friendliness.md`; not in scope for the current cycle.
+JGit does JVM-wide things (shutdown hook, thread-pool and context class loader changes in static initialisers) that the uzzo-mcp sandbox denies. Interim: `jvm` grants in the tool grants file. Decision: patch two JGit call sites (`WorkQueue` thread factory, `CleanupService.register`) with Byte Buddy at build time, in the shaded `-all` jar only; the plain jar and the unpatched `org.eclipse.jgit` dependency are not patched. Problem, evidence, options and plan are in `jgit-sandbox-friendliness.md`. A third call site (`FS.FileStoreAttributes`) and the upstream pull requests are out of this cycle. The `shutdownHooks` `jvm` declaration on `GitTools` stays as the interim and is removed once the patch is adopted and the grants are dropped.
 
 ### Commit identity
 Author and committer come from the git configuration; the commit fails if none is configured. Commits are not signed.
@@ -68,6 +68,11 @@ Author and committer come from the git configuration; the commit fails if none i
   - [ ] HTTPS token authentication
   - [ ] Remote operations restricted to the allowed repository URL, as described above
   - [ ] TLS certificates always verified
+* **Sandbox friendliness**:
+  - [ ] Build step patching, with Byte Buddy, `WorkQueue` (no `setContextClassLoader(null)` in the thread factory) and `CleanupService.register` (no JVM shutdown hook) in the shaded `-all` jar
+  - [ ] The build fails if the expected pattern is not found exactly once, so a JGit upgrade cannot skip the patch silently
+  - [ ] Tests: the patched classes no longer contain the two calls; `GitTools` still works on them
+  - [ ] Documentation that the `-all` jar contains modified JGit classes, notices kept in `docs/eclipse-jgit/`
 * **Quality and licensing**:
   - [ ] Unit tests against temporary repositories, with no network access
   - [x] JGit license and notice in `docs/eclipse-jgit/`
@@ -81,6 +86,8 @@ Author and committer come from the git configuration; the commit fails if none i
 * Adding or changing remotes and git configuration
 * Commit and tag signing
 * Running external filters or hooks, even as an option
+* Patching the plain jar or the `org.eclipse.jgit` dependency; patching `FS.FileStoreAttributes` or other JGit sites not proven needed (a later story, found by running `GitTools` under the sandbox)
+* The upstream JGit pull requests (submitted by the user) and removing the patch when they are released
 * Submodules, worktrees, LFS, blame
 
 ## Technical Context & Infrastructure
