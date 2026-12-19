@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-package ste.llm.build;
+package ste.llm.tools;
 
 import java.io.IOException;
 import java.io.InputStream;
