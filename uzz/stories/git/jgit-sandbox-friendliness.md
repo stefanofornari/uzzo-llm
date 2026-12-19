@@ -1,6 +1,6 @@
 # JGit under the sandbox: problem and proposed patch
 
-Decision record for the `git` domain. Status: problem confirmed, interim grants in place, patch decided, scoped and implemented (`ste.llm.build.JGitSandboxPatch`, see Implementation); not yet verified by a real Maven build nor under the sandbox. Tracked by `resources/US-000020`, no story of its own. Complements `uzz/stories/resources/jvm-exit-hooks.md`, which covers the first of the denials below.
+Decision record for the `git` domain. Status: problem confirmed, interim grants in place, patch decided, scoped and implemented (`ste.llm.tools.JGitSandboxPatch`, see Implementation); not yet verified by a real Maven build nor under the sandbox. Tracked by `resources/US-000020`, no story of its own. Complements `uzz/stories/resources/jvm-exit-hooks.md`, which covers the first of the denials below.
 
 ## Problem
 `GitTools` runs inside the uzzo-mcp sandbox (a custom `SecurityManager`, deny by default, any tool class on the call stack makes the call restricted, `doPrivileged` does not elevate). JGit was not written for that: it does JVM-wide things in static initialisers and at JVM exit. Observed denials, in the order they appear in `GitInit`:
@@ -53,7 +53,7 @@ Both changes are good candidates for JGit itself; the user will submit the PRs. 
 When a JGit release with both changes is adopted, remove the Byte Buddy step.
 
 ## Implementation
-- `src/test/java/ste/llm/build/JGitSandboxPatch.java`: Byte Buddy (`AsmVisitorWrapper`) removes the two calls (`INVOKEVIRTUAL`, replaced by two `POP`) and requires exactly one match per call; nothing is written otherwise. Lives in the test tree so that it is not shipped and Byte Buddy is a `test` dependency; run by `exec-maven-plugin` (`java` goal, `classpathScope` test, phase `package`, declared after `maven-shade-plugin`) on `target/<finalName>-all.jar`.
+- `src/test/java/ste/llm/tools/JGitSandboxPatch.java`: Byte Buddy (`AsmVisitorWrapper`) removes the two calls (`INVOKEVIRTUAL`, replaced by two `POP`) and requires exactly one match per call; nothing is written otherwise. Lives in the test tree so that it is not shipped and Byte Buddy is a `test` dependency; run by `exec-maven-plugin` (`java` goal, `classpathScope` test, phase `package`, declared after `maven-shade-plugin`) on `target/<finalName>-all.jar`.
 - `JGitSandboxPatchTest`: both calls gone and the rest of each method kept; other entries copied unchanged; a patched `WorkQueue` creates a worker thread that inherits the context class loader (unpatched: null); patched `CleanupService.register` runs; a second run, or a jar without the class, fails and leaves the jar untouched.
 - The type pool resolves referenced types (slf4j) through the class loader of the patch class, because exec-maven-plugin and surefire do not use the system class path.
 - `docs/eclipse-jgit/MODIFICATIONS.md` and the README state that the `-all` jar contains modified JGit classes.

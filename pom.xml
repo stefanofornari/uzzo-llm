@@ -99,7 +99,7 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- Byte Buddy: build step that patches JGit in the shaded jar (see ste.llm.build.JGitSandboxPatch) -->
+        <!-- Byte Buddy: build step that patches JGit in the shaded jar (see ste.llm.tools.JGitSandboxPatch) -->
         <dependency>
             <groupId>net.bytebuddy</groupId>
             <artifactId>byte-buddy</artifactId>
@@ -168,7 +168,7 @@
                             <goal>java</goal>
                         </goals>
                         <configuration>
-                            <mainClass>ste.llm.build.JGitSandboxPatch</mainClass>
+                            <mainClass>ste.llm.tools.JGitSandboxPatch</mainClass>
                             <classpathScope>test</classpathScope>
                             <arguments>
                                 <argument>${project.build.directory}/${project.build.finalName}-all.jar</argument>
