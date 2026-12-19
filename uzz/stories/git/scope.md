@@ -44,6 +44,9 @@ The git tools never run external filters (`clean`, `smudge`, `process`) or repos
 ### Results and failures
 Results are text. Failures throw `ToolExecutionException` with a readable message. Empty results are reported with a message, never as an empty string (langchain4j issue 4300). Output is truncated at a configurable limit (default 2048 bytes, never cutting a UTF-8 character) and says so, with the total size.
 
+### Sandbox friendliness
+JGit does JVM-wide things (shutdown hook, thread-pool and context class loader changes in static initialisers) that the uzzo-mcp sandbox denies. Interim: `jvm` grants in the tool grants file. Proposed: patch two JGit call sites with Byte Buddy at build time, and propose the same upstream. Problem, evidence and plan are in `jgit-sandbox-friendliness.md`; not in scope for the current cycle.
+
 ### Commit identity
 Author and committer come from the git configuration; the commit fails if none is configured. Commits are not signed.
 
