@@ -98,6 +98,14 @@
             <version>3.25.1</version>
             <scope>test</scope>
         </dependency>
+
+        <!-- Byte Buddy: build step that patches JGit in the shaded jar (see ste.llm.build.JGitSandboxPatch) -->
+        <dependency>
+            <groupId>net.bytebuddy</groupId>
+            <artifactId>byte-buddy</artifactId>
+            <version>1.14.13</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -143,6 +151,28 @@
                                     </excludes>
                                 </filter>
                             </filters>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Patches JGit in the shaded -all jar for the sandbox; must come after maven-shade-plugin -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <executions>
+                    <execution>
+                        <id>patch-jgit-for-sandbox</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>java</goal>
+                        </goals>
+                        <configuration>
+                            <mainClass>ste.llm.build.JGitSandboxPatch</mainClass>
+                            <classpathScope>test</classpathScope>
+                            <arguments>
+                                <argument>${project.build.directory}/${project.build.finalName}-all.jar</argument>
+                            </arguments>
                         </configuration>
                     </execution>
                 </executions>
