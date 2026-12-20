@@ -13,14 +13,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package ste.llm.tools;
+package ste.llm.tools.jgit;
 
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
-import static org.assertj.core.api.BDDAssertions.then;
 import org.junit.jupiter.api.Test;
+import ste.llm.tools.ToolResource;
+import ste.llm.tools.ToolResources;
+import static org.assertj.core.api.BDDAssertions.then;
 import static ste.llm.tools.DeclaredResourcesTest.declared;
 import static ste.llm.tools.DeclaredResourcesTest.declaredOnClass;
 import static ste.llm.tools.ResourceType.JVM;
@@ -85,7 +87,7 @@ public class GitToolsResourcesTest {
 
     @Test
     public void does_not_replace_the_system_reader() throws Exception {
-        then(Files.readString(Path.of("src/main/java/ste/llm/tools/GitTools.java")))
+        then(Files.readString(Path.of("src/main/java/ste/llm/tools/jgit/GitTools.java")))
             .doesNotContain("SystemReader");
     }
 }

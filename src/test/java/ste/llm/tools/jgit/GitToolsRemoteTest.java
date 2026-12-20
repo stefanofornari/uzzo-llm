@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-package ste.llm.tools;
+package ste.llm.tools.jgit;
 
 import dev.langchain4j.exception.ToolExecutionException;
 import java.nio.file.Files;
@@ -28,12 +28,12 @@ import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.lib.ObjectId;
-import static org.assertj.core.api.BDDAssertions.then;
-import static org.assertj.core.api.BDDAssertions.thenThrownBy;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ste.llm.chat.model.ConversationListener;
+import static org.assertj.core.api.BDDAssertions.then;
+import static org.assertj.core.api.BDDAssertions.thenThrownBy;
 
 class GitToolsRemoteTest extends GitTestSupport {
 

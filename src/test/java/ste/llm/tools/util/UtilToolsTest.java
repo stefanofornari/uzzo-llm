@@ -15,12 +15,14 @@
  * limitations under the License.
  */
 
-package ste.llm.tools;
+package ste.llm.tools.util;
 
-import ste.llm.tools.UtilTools;
 import java.io.IOException;
-import static org.assertj.core.api.BDDAssertions.then;
 import org.junit.jupiter.api.Test;
+import ste.llm.tools.DeclaredResourcesTest;
+import ste.llm.tools.ResourceType;
+import ste.llm.tools.util.UtilTools;
+import static org.assertj.core.api.BDDAssertions.then;
 
 /**
  *

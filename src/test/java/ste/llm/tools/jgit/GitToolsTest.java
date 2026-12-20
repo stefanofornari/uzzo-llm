@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-package ste.llm.tools;
+package ste.llm.tools.jgit;
 
 import dev.langchain4j.exception.ToolExecutionException;
 import java.nio.charset.StandardCharsets;
@@ -26,10 +26,10 @@ import java.util.ArrayList;
 import java.util.List;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.util.SystemReader;
-import static org.assertj.core.api.BDDAssertions.then;
-import static org.assertj.core.api.BDDAssertions.thenThrownBy;
 import org.junit.jupiter.api.Test;
 import ste.llm.chat.model.ConversationListener;
+import static org.assertj.core.api.BDDAssertions.then;
+import static org.assertj.core.api.BDDAssertions.thenThrownBy;
 
 class GitToolsTest extends GitTestSupport {
 
