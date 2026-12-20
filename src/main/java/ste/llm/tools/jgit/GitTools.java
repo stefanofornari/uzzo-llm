@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-package ste.llm.tools;
+package ste.llm.tools.jgit;
 
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
@@ -70,6 +70,11 @@ import org.eclipse.jgit.treewalk.EmptyTreeIterator;
 import org.eclipse.jgit.treewalk.FileTreeIterator;
 import org.eclipse.jgit.treewalk.filter.PathFilter;
 import org.eclipse.jgit.util.FS;
+import ste.llm.tools.AbstractTool;
+import ste.llm.tools.ResourceType;
+import ste.llm.tools.ToolPolicy;
+import ste.llm.tools.ToolResource;
+import ste.llm.tools.ToolResources;
 import static ste.llm.tools.ToolPolicy.Policy.READONLY;
 import static ste.llm.tools.ToolPolicy.Policy.READWRITE;
 

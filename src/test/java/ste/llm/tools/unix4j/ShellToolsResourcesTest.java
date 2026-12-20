@@ -13,10 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package ste.llm.tools;
+package ste.llm.tools.unix4j;
 
-import static org.assertj.core.api.BDDAssertions.then;
 import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.BDDAssertions.then;
 import static ste.llm.tools.DeclaredResourcesTest.declared;
 import static ste.llm.tools.ResourceType.JVM;
 import static ste.llm.tools.ResourceType.PROPERTIES;

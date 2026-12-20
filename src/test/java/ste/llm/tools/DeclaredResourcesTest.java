@@ -18,8 +18,8 @@ package ste.llm.tools;
 import java.lang.reflect.Method;
 import java.util.Set;
 import java.util.TreeSet;
-import static org.assertj.core.api.BDDAssertions.then;
 import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.BDDAssertions.then;
 import static ste.llm.tools.ResourceType.PROPERTIES;
 import static ste.llm.tools.ResourceType.VARIABLES;
 
@@ -33,7 +33,7 @@ public class DeclaredResourcesTest {
      * Returns the names of the given type declared by a tool: the union of
      * class-level and method-level declarations over the whole hierarchy.
      */
-    static Set<String> declared(final Class<?> tool, final ResourceType type) {
+    public static Set<String> declared(final Class<?> tool, final ResourceType type) {
         final Set<String> names = new TreeSet<>();
         for (Class<?> c = tool; c != null; c = c.getSuperclass()) {
             collect(c.getAnnotation(ToolResources.class), type, names);
@@ -47,7 +47,7 @@ public class DeclaredResourcesTest {
     /**
      * Returns the names of the given type declared on the class only.
      */
-    static Set<String> declaredOnClass(final Class<?> tool, final ResourceType type) {
+    public static Set<String> declaredOnClass(final Class<?> tool, final ResourceType type) {
         final Set<String> names = new TreeSet<>();
         collect(tool.getAnnotation(ToolResources.class), type, names);
         return names;

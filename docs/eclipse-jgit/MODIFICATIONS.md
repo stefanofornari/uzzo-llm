@@ -1,6 +1,6 @@
 # Modifications to Eclipse JGit
 
-The shaded jar `uzzo-llm-<version>-all.jar` contains Eclipse JGit (EDL 1.0, BSD-3-Clause; see `LICENSE` and `NOTICE.md` in this folder), **with two classes modified** at build time by `ste.llm.tools.JGitSandboxPatch`, so that it runs under a SecurityManager based sandbox:
+The shaded jar `uzzo-llm-<version>-all.jar` contains Eclipse JGit (EDL 1.0, BSD-3-Clause; see `LICENSE` and `NOTICE.md` in this folder), **with two classes modified** at build time by `ste.llm.tools.jgit.JGitSandboxPatch`, so that it runs under a SecurityManager based sandbox:
 
 | Class | Change |
 |-------|--------|

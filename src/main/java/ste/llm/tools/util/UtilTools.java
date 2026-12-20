@@ -15,13 +15,15 @@
  * limitations under the License.
  */
 
-package ste.llm.tools;
+package ste.llm.tools.util;
 
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 import dev.langchain4j.exception.ToolExecutionException;
 import java.io.IOException;
 import java.nio.file.Path;
+import ste.llm.tools.AbstractTool;
+import ste.llm.tools.ToolPolicy;
 import static ste.llm.tools.ToolPolicy.Policy.READONLY;
 
 /**

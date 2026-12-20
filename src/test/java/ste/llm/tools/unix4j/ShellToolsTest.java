@@ -15,16 +15,16 @@
  * limitations under the License.
  */
 
-package ste.llm.tools;
+package ste.llm.tools.unix4j;
 
 import dev.langchain4j.exception.ToolExecutionException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import static org.assertj.core.api.BDDAssertions.then;
-import static org.assertj.core.api.BDDAssertions.thenThrownBy;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import static org.assertj.core.api.BDDAssertions.then;
+import static org.assertj.core.api.BDDAssertions.thenThrownBy;
 
 class ShellToolsTest {
 

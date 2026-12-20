@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-package ste.llm.tools;
+package ste.llm.tools.fs;
 
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
@@ -29,6 +29,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.apache.commons.lang3.StringUtils;
+import ste.llm.tools.AbstractTool;
+import ste.llm.tools.ToolPolicy;
 import static ste.llm.tools.ToolPolicy.Policy.READONLY;
 import static ste.llm.tools.ToolPolicy.Policy.READWRITE;
 

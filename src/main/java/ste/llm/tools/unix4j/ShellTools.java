@@ -15,15 +15,10 @@
  * limitations under the License.
  */
 
-package ste.llm.tools;
+package ste.llm.tools.unix4j;
 
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
-import org.unix4j.Unix4j;
-import org.unix4j.unix.Unix4jCommandBuilder;
-import org.unix4j.context.DefaultExecutionContext;
-import org.unix4j.context.ExecutionContextFactory;
-
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -31,6 +26,14 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
+import org.unix4j.Unix4j;
+import org.unix4j.context.DefaultExecutionContext;
+import org.unix4j.context.ExecutionContextFactory;
+import org.unix4j.unix.Unix4jCommandBuilder;
+import ste.llm.tools.AbstractTool;
+import ste.llm.tools.ResourceType;
+import ste.llm.tools.ToolResource;
+import ste.llm.tools.ToolResources;
 
 /**
  * Provides shell command execution tools for AI assistants.

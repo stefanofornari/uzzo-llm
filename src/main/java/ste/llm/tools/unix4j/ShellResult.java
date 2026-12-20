@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-package ste.llm.tools;
+package ste.llm.tools.unix4j;
 
 /**
  * Result of a shell command execution containing stdout, stderr, exit code,

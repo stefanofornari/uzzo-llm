@@ -6,6 +6,8 @@ Uzzo LLM is a library that provides LangChain4j tools for various domains. It is
 
 Tools that take a base directory use `java.nio.file.Path` in their constructors.
 
+Packages: the code shared by all tools (`Tool`, `AbstractTool`, `ToolPolicy`, `@ToolResources`, `ResourceType`, `InputTool`, `InvocationJSONObject`, `ToolNotFoundException`) is in `ste.llm.tools`; each tool lives in its own subpackage named after what it is built on: `ste.llm.tools.fs` (`FileSystemTools`), `ste.llm.tools.unix4j` (`ShellTools`, `ShellResult`), `ste.llm.tools.jgit` (`GitTools` and its helpers, and the build step that patches JGit) and `ste.llm.tools.util` (`UtilTools`). A tool needs only the public API of `ste.llm.tools`.
+
 Functional domains:
 - **shell**: Provides a `Shell` tool that executes Unix command pipelines using unix4j, returning structured results with stdout, stderr, and exit code. No dependency on uzzo-mcp concepts (sessions, grants, sandbox).
 - **filesystem**: Provides file system operations (read, write, find, search, list, create, delete) with policy-based access control (READONLY, READWRITE).
