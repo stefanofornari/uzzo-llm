@@ -51,4 +51,26 @@ class ConversationTest {
         then(conversation.chats()).containsExactly(chat);
         then(conversation.systemMessage()).isPresent();
     }
+
+    @Test
+    void removeChat_removes_only_the_given_chat() {
+        Chat first = new Chat(new PromptMessage("first"));
+        Chat second = new Chat(new PromptMessage("second"));
+        Conversation conversation = new Conversation().addChat(first).addChat(second);
+
+        then(conversation.removeChat(first)).isTrue();
+
+        then(conversation.chats()).containsExactly(second);
+    }
+
+    @Test
+    void removeChat_returns_false_when_the_chat_is_not_in_the_conversation() {
+        Chat first = new Chat(new PromptMessage("first"));
+        Conversation conversation = new Conversation().addChat(first);
+
+        then(conversation.removeChat(new Chat(new PromptMessage("other")))).isFalse();
+        then(conversation.removeChat(null)).isFalse();
+
+        then(conversation.chats()).containsExactly(first);
+    }
 }
