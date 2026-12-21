@@ -164,6 +164,7 @@ Some tools require more environment values as per the table below:
 | Tool | Type | Names |
 |------|------|-------|
 | GitInit | Environment Variables | `GIT_DIR`, `GIT_COMMON_DIR`, `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, `GIT_CEILING_DIRECTORIES` |
+| GitCommit | Environment Variables | `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME`, `GIT_COMMITTER_EMAIL` |
 
 **Example:**
 ```java

@@ -29,11 +29,15 @@ Names were derived by static analysis of JGit 7.8.1 (tag `v7.8.1.202611041320-r`
 
 - variables `GIT_DIR`, `GIT_COMMON_DIR`, `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, `GIT_CEILING_DIRECTORIES` (`InitCommand` through `readEnvironment()`)
 
+## Declared on `commit` only
+
+- variables `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME`, `GIT_COMMITTER_EMAIL`: found at runtime, JGit reads them (identity fallbacks of `UserConfig`/`PersonIdent`) even if the identity is explicit.
+
 ## Analysed and not declared
 
 - `XDG_CACHE_HOME`: unused outside `SystemReader`.
 - `GIT_SSH`: SSH is not supported.
-- `GIT_AUTHOR_*`, `GIT_COMMITTER_*`, `user.name`, `user.email` fallbacks: not reached, identity is explicit.
+- `user.name`, `user.email` fallbacks: not reached, identity is explicit (but see `GIT_AUTHOR_*`, `GIT_COMMITTER_*` on `commit`).
 - `GIT_DIR`, `GIT_COMMON_DIR`, `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, `GIT_CEILING_DIRECTORIES`: only read by `readEnvironment()`, which only `init` (`InitCommand`) reaches. They are declared on `init` only (method level): see git/US-000022.
 - `jgit.usemsys2bash`, `line.separator` (`ThrowingPrintWriter`, unused), S3 properties.
 - Accesses made by JDK classes (`ProxySelector`, `java.util.logging`).
