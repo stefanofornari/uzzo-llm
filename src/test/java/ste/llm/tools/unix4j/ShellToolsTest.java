@@ -21,6 +21,7 @@ import dev.langchain4j.exception.ToolExecutionException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import static org.assertj.core.api.BDDAssertions.then;
@@ -55,6 +56,25 @@ class ShellToolsTest {
         then(result.stdout()).contains("b.txt");
         then(result.stdout()).contains("subdir/");
         then(result.exitCode()).isEqualTo(0);
+    }
+
+    @Test
+    void execute_ls_all_without_path_is_same_as_ls_dot(@TempDir Path tempDir) throws Exception {
+        final Path base = Files.createDirectory(tempDir.resolve("base"));
+        Files.writeString(base.resolve("a.txt"), "a");
+        Files.createDirectory(base.resolve("subdir"));
+        Files.setPosixFilePermissions(base, PosixFilePermissions.fromString("rwx------"));
+        Files.setPosixFilePermissions(tempDir, PosixFilePermissions.fromString("rwxr-xr-x"));
+
+        ShellTools tools = new ShellTools(base);
+
+        for (String options : new String[] {" -a", " -la"}) {
+            then(tools.execute("ls" + options).stdout())
+                .as("ls%s", options)
+                .isEqualTo(tools.execute("ls" + options + " .").stdout());
+        }
+        // ".." must not leak the parent of the base directory
+        then(tools.execute("ls -la").stdout().split("\n")[2]).startsWith("drwx------").endsWith("..");
     }
 
     @Test
