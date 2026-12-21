@@ -47,6 +47,16 @@ public class Conversation {
     }
 
     /**
+     * Removes a chat from this conversation.
+     *
+     * @param chat the chat to remove
+     * @return true if the chat was part of this conversation and has been removed, false otherwise
+     */
+    public boolean removeChat(Chat chat) {
+        return chat != null && chats.remove(chat);
+    }
+
+    /**
      * Returns an unmodifiable view of the chats in this conversation.
      *
      * @return the chats
