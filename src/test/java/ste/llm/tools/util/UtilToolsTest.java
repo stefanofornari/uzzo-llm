@@ -21,7 +21,7 @@ import java.io.IOException;
 import org.junit.jupiter.api.Test;
 import ste.llm.tools.DeclaredResourcesTest;
 import ste.llm.tools.ResourceType;
-import ste.llm.tools.util.UtilTools;
+import ste.llm.tools.UtilTools;
 import static org.assertj.core.api.BDDAssertions.then;
 
 /**
