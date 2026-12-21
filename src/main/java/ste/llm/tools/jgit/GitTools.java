@@ -403,7 +403,8 @@ public class GitTools extends AbstractTool {
                     "commit identity missing: user.name and user.email must be in the git configuration");
             }
             final Git git = new Git(repository);
-            if (git.diff().setCached(true).setShowNameAndStatusOnly(true).call().isEmpty()) {
+            final Status staged = git.status().call();
+            if (staged.getAdded().isEmpty() && staged.getChanged().isEmpty() && staged.getRemoved().isEmpty()) {
                 throw new ToolExecutionException("nothing staged to commit");
             }
             final PersonIdent identity = new PersonIdent(name, email);

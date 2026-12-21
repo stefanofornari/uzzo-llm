@@ -471,6 +471,30 @@ class GitToolsTest extends GitTestSupport {
     }
 
     @Test
+    void commit_creates_the_first_commit_of_a_repository_without_commits() throws Exception {
+        final Git git = newRepository("repo");
+        identity(git);
+        write(git, "new.txt", "n");
+        final GitTools tools = tools(git);
+
+        tools.add(List.of("new.txt"));
+        final String result = tools.commit("first");
+
+        then(result).contains(git.log().call().iterator().next().name());
+        then(git.status().call().isClean()).isTrue();
+    }
+
+    @Test
+    void commit_fails_when_nothing_is_staged_in_a_repository_without_commits() throws Exception {
+        final Git git = newRepository("repo");
+        identity(git);
+        final GitTools tools = tools(git);
+
+        thenThrownBy(() -> tools.commit("m"))
+            .isInstanceOf(ToolExecutionException.class).hasMessageContaining("nothing staged");
+    }
+
+    @Test
     void commit_fails_when_nothing_is_staged() throws Exception {
         final Git git = repositoryWithOneCommit();
         identity(git);
