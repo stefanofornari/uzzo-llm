@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-package ste.llm.tools.util;
+package ste.llm.tools;
 
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
