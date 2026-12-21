@@ -387,6 +387,11 @@ public class GitTools extends AbstractTool {
     }
 
     @Tool(name = "GitCommit", value = "Commit the staged changes")
+    @ToolResources({
+        @ToolResource(type = ResourceType.VARIABLES, names = {
+            "GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL"
+        })
+    })
     @ToolPolicy(READWRITE)
     public String commit(
         @P("commit message")
