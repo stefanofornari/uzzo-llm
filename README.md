@@ -15,6 +15,10 @@ and offers:
   or hooks, and only talk to the repository URL given by the application.
 - Shell tools (`ShellTools`) for executing Unix commands and pipelines via
   [unix4j](https://github.com/unix4j/unix4j).
+- Repository navigation tools (`IndexerTools`), built on
+  [Uzzo Indexer](https://github.com/stefanofornari/uzzo-indexer): search code and
+  docs by keyword and meaning, fetch snippets, outline files, follow calls, map
+  the repository and keep the index up to date.
 - Utility tools (`UtilTools`, `InputTool`) for echoing and interactive input.
 
 ## Requirements
@@ -180,6 +184,83 @@ git.push("origin", "main", false);
 GitTools git = new GitTools(Path.of("/project"));
 git.init("main"); // optional branch name
 ```
+
+### IndexerTools
+
+Navigate a repository through its index instead of reading every file: search
+by keyword and by meaning, read only the snippet needed, see the shape of a file,
+follow calls, map the repository and record what has been understood. It is a
+thin layer over [Uzzo Indexer](https://github.com/stefanofornari/uzzo-indexer),
+which documents what is indexed, how, and its known limitations.
+
+**The application owns the index.** `IndexerTools` does not provide the indexer:
+the application opens the index, runs the first indexing, optionally watches the
+repository for changes, and closes everything when done. The tools only read
+the state of the index at the time of each call, so changes made in the
+meantime are always seen.
+
+**Constructors:**
+```java
+IndexerTools(Path basedir, RepositoryIndexer indexer, IndexWriter writer, EmbeddingGenerator embeddings)
+IndexerTools(Path basedir, RepositoryIndexer indexer, IndexWriter writer, EmbeddingGenerator embeddings,
+             int snippetLimit) // maximum characters of a snippet, default 4000
+```
+
+| Tool | Policy | Parameters | Description |
+|------|--------|------------|-------------|
+| `Search` | READONLY | `query`, `maxResults` | Ranked hits (`id`, `path`, `fqn`, `headingPath`, `score`) as a JSON array, never with their content |
+| `FetchSnippet` | READONLY | `id` | Exact text of a code document or of a Markdown/AsciiDoc section, capped in size; a truncated text ends with `[truncated]` |
+| `Outline` | READONLY | `path` | Symbols of a file (`id`, `kind`, `signature`, `firstJavadocLine`) in source order, without bodies |
+| `Neighbors` | READONLY | `id`, `direction` | `callees` (names of the called methods) or `callers` (ids of the calling methods) of a method |
+| `RepoMap` | READONLY | `directory` | File tree (empty or `.` for all) with the summary of each file; files without one are marked `summarized: false` |
+| `AddSummary` | READWRITE | `id`, `summary`, `keywords`, `responsibilities` | Records a summary on a file, class or spec section so Search finds it and RepoMap shows it; not allowed on methods and constructors |
+| `IndexFile` | READWRITE | `path` | Indexes one added, edited or deleted file before returning: `INDEXED`, `UNCHANGED`, `REMOVED`, `IGNORED` or `FAILED: reason` |
+
+**Results and limits:**
+- An empty result is a message (for example "No document found for 'x'"), never an empty value.
+- Invalid arguments (blank values, unknown ids, a method expected, paths outside the base directory) throw `ToolExecutionException` with a readable message; a problem with a file in `IndexFile` is `FAILED: reason`, not an exception.
+- Calls are resolved within a single file: `Neighbors` does not follow calls across files.
+- `AddSummary` commits the index; `IndexFile` does not, the application's next `reindex` brings it in line.
+
+**Required Environment Access:** `IndexerTools` declares via `@ToolResources` the system properties read by Lucene and JavaParser (no environment variable, no JVM operation); see the annotation for the list.
+
+**Example:**
+```java
+import java.nio.file.Path;
+import org.apache.lucene.index.IndexWriter;
+import org.apache.lucene.index.IndexWriterConfig;
+import ste.uzzo.kb.indexer.analysis.IndexAnalyzers;
+import ste.uzzo.kb.indexer.embedding.LangChain4jEmbeddingGenerator;
+import ste.uzzo.kb.indexer.pipeline.IndexDirectories;
+import ste.uzzo.kb.indexer.pipeline.RepositoryIndexer;
+import ste.uzzo.kb.indexer.pipeline.RepositoryWatcher;
+import ste.uzzo.kb.indexer.similarity.IndexSimilarities;
+import ste.uzzo.kb.indexer.spec.SpecSectionSplitter;
+import ste.uzzo.kb.indexer.symbol.SymbolExtractor;
+
+Path repo = Path.of("/project");
+
+IndexWriterConfig config = new IndexWriterConfig(IndexAnalyzers.perField());
+config.setSimilarity(IndexSimilarities.perField());
+
+// the application opens the index and closes it when done
+try (IndexWriter writer = new IndexWriter(IndexDirectories.open(repo.resolve(".uzz-index")), config);
+     RepositoryIndexer indexer = new RepositoryIndexer(writer, new SymbolExtractor(), new SpecSectionSplitter())) {
+
+    indexer.reindex(repo);  // first indexing; later calls only touch what changed
+
+    // optional: pick up the changes made outside the tools
+    try (RepositoryWatcher watcher = new RepositoryWatcher(indexer, List.of(repo), Duration.ofMillis(500))) {
+        watcher.start();
+
+        IndexerTools tools = new IndexerTools(repo, indexer, writer, new LangChain4jEmbeddingGenerator());
+        String hits = tools.search("how are refunds handled", 5);
+        // ... register the tools with the agent ...
+    }
+}
+```
+
+When the shaded `-all` jar is used, Lucene's `META-INF/services` files are merged by the build; the integration test `ShadedJarIT` (run by `mvn verify`) checks it.
 
 ### UtilTools
 

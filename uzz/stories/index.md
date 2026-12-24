@@ -41,6 +41,23 @@ Domain scope: `resources/scope.md`
 | US-000020 | Declare the Resources Required by GitTools, FileSystemTools and UtilTools | WIP |
 | US-000021 | Declare the Resources Required by ShellTools | DONE |
 
+## indexer
+Domain scope: `indexer/scope.md`
+
+| id | title | status |
+|----|-------|--------|
+| US-000024 | Search the Repository by Keyword and Meaning | DONE |
+| US-000025 | Fetch the Source Code of a Document | DONE |
+| US-000026 | Outline a File | DONE |
+| US-000027 | Follow the Calls of a Method | DONE |
+| US-000028 | Get a Map of the Repository | DONE |
+| US-000029 | Record a Summary of a Document | DONE |
+| US-000030 | Make a Changed File Searchable Immediately | DONE |
+| US-000031 | Declare the Resources Required by IndexerTools | DONE |
+| US-000032 | Use IndexerTools from the Shaded Jar | DONE |
+| US-000033 | Document IndexerTools and How to Integrate It | DONE |
+| US-000034 | Fetch the Text of a Spec Section | DONE |
+
 ### Keywords
 - stories
 - index
