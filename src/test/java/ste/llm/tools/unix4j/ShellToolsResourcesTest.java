@@ -28,8 +28,8 @@ import static ste.llm.tools.ResourceType.VARIABLES;
 public class ShellToolsResourcesTest {
 
     @Test
-    public void declares_properties_only() {
-        then(declared(ShellTools.class, VARIABLES)).isEmpty();
+    public void declares_properties_and_the_mv_backup_variable() {
+        then(declared(ShellTools.class, VARIABLES)).containsExactly("SIMPLE_BACKUP_SUFFIX");
         then(declared(ShellTools.class, PROPERTIES)).containsExactlyInAnyOrder(
             "line.separator", "os.name", "user.home"
         );

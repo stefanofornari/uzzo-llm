@@ -12,6 +12,7 @@ Domain scope: `shell/scope.md`
 | US-000001 | Execute Basic Unix Commands to Manipulate Files and Content | DONE |
 | US-000002 | Pipe Multiple Commands So Output of One Feeds the Next | TODO |
 | US-000003 | Get Structured Output with Stdout, Stderr, and Exit Code | TODO |
+| US-000023 | Move and Rename Files | DONE |
 
 ## git
 Domain scope: `git/scope.md`

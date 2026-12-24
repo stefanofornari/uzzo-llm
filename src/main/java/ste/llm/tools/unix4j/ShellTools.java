@@ -19,10 +19,12 @@ package ste.llm.tools.unix4j;
 
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
+import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -32,31 +34,58 @@ import org.unix4j.context.ExecutionContextFactory;
 import org.unix4j.unix.Unix4jCommandBuilder;
 import ste.llm.tools.AbstractTool;
 import ste.llm.tools.ResourceType;
+import ste.llm.tools.ToolPolicy;
 import ste.llm.tools.ToolResource;
 import ste.llm.tools.ToolResources;
+import static ste.llm.tools.ToolPolicy.Policy.READWRITE;
 
 /**
  * Provides shell command execution tools for AI assistants.
  * <p>
  * Supports a subset of Unix commands via unix4j: cat, cd, cut, echo, find,
- * grep, head, ls, sed, sort, tail, uniq, wc, xargs.
+ * grep, head, ls, mv, sed, sort, tail, uniq, wc, xargs.
  * <p>
  * Each command executes in the context of the base directory provided at
  * construction time. The cd command changes the working directory for the
  * duration of the pipeline only.
+ * <p>
+ * Some commands modify files (e.g. {@code mv}), so {@link #execute(String)} is
+ * declared {@code READWRITE}. Commands that modify files must check that every
+ * path stays inside the base directory (see {@code addMvCommand}) and the
+ * resources they need must be declared in {@code @ToolResources}.
+ * <p>
+ * <b>Adding a command.</b> unix4j providing a command is not enough: a command
+ * is available only if it is wired in all of these places, otherwise it is
+ * rejected with "unsupported command" (or "unknown command" in a pipeline).
+ * <ol>
+ *   <li>add its name to {@link #SUPPORTED_COMMANDS};</li>
+ *   <li>add a {@code case} to {@code buildSourceCommand}, used when the
+ *       command is first in the pipeline (no input);</li>
+ *   <li>add a {@code case} to {@code buildProcessorCommand}, used when the
+ *       command reads the output of the previous one (skip it for commands
+ *       that do not process input);</li>
+ *   <li>if the command needs special argument handling, add an
+ *       {@code addXxxCommand} helper (see {@code addFindCommand});</li>
+ *   <li>update the command lists in this Javadoc and in
+ *       {@link #execute(String)}, and in {@code uzz/stories/shell/scope.md};</li>
+ *   <li>add a test in {@code ShellToolsTest}; make sure the unix4j version in
+ *       {@code pom.xml} contains the command.</li>
+ * </ol>
  */
-@ToolResources(
-    @ToolResource(type = ResourceType.PROPERTIES, names = {"line.separator", "os.name", "user.home"})
-)
+@ToolResources({
+    @ToolResource(type = ResourceType.PROPERTIES, names = {"line.separator", "os.name", "user.home"}),
+    @ToolResource(type = ResourceType.VARIABLES, names = {"SIMPLE_BACKUP_SUFFIX"})
+})
 public class ShellTools extends AbstractTool {
 
     private static final int DEFAULT_OUTPUT_LIMIT = 2048;
 
     private final int outputLimit;
 
+    /** Whitelist checked before execution; see the class Javadoc to add a command. */
     private static final List<String> SUPPORTED_COMMANDS = List.of(
             "cat", "cd", "cut", "echo", "find", "grep",
-            "head", "ls", "sed", "sort", "tail", "uniq", "wc", "xargs"
+            "head", "ls", "mv", "sed", "sort", "tail", "uniq", "wc", "xargs"
     );
 
     private static final Pattern UNSUPPORTED_SYNTAX_PATTERN = Pattern.compile(
@@ -89,7 +118,11 @@ public class ShellTools extends AbstractTool {
      * Executes a Unix command or pipeline and returns a structured result.
      * <p>
      * Supports pipes (|) to chain commands. Supported commands: cat, cd, cut,
-     * echo, find, grep, head, ls, sed, sort, tail, uniq, wc, xargs.
+     * echo, find, grep, head, ls, mv, sed, sort, tail, uniq, wc, xargs.
+     * <p>
+     * {@code mv} moves or renames files inside the base directory, takes no
+     * options and does not expand wildcards. It can only be the first command
+     * of a pipeline.
      * <p>
      * The command string is parsed and validated. Unsupported shell syntax
      * (e.g., ;, &&, ||, >, >>, <, $(), backticks, variables) is rejected.
@@ -98,6 +131,7 @@ public class ShellTools extends AbstractTool {
      * @return a ShellResult containing stdout, stderr, exit code, and truncation metadata
      */
     @Tool(name = "ExecuteShell", value = "Execute a Unix command or pipeline and return structured output")
+    @ToolPolicy(READWRITE)
     public ShellResult execute(
             @P("Unix command or pipeline to execute (e.g., 'cat file.txt | grep pattern')")
             final String command
@@ -212,7 +246,7 @@ public class ShellTools extends AbstractTool {
 
             Unix4jCommandBuilder builder;
             if (input == null) {
-                builder = buildSourceCommand(cmdName, args, contextFactory);
+                builder = buildSourceCommand(cmdName, args, contextFactory, basePath);
             } else {
                 builder = Unix4j.use(contextFactory).fromString(input);
                 builder = buildProcessorCommand(builder, cmdName, args);
@@ -260,12 +294,13 @@ public class ShellTools extends AbstractTool {
         return result.toString();
     }
 
-    private Unix4jCommandBuilder buildSourceCommand(String cmdName, String[] args, ExecutionContextFactory contextFactory) {
+    private Unix4jCommandBuilder buildSourceCommand(String cmdName, String[] args, ExecutionContextFactory contextFactory, Path basePath) {
         Unix4jCommandBuilder builder = Unix4j.use(contextFactory);
         return switch (cmdName) {
             case "cat" -> args.length == 0 ? builder.cat() : builder.cat(args);
             case "echo" -> args.length == 0 ? builder.echo("") : builder.echo(args);
             case "ls" -> builder.ls(args);
+            case "mv" -> addMvCommand(builder, args, basePath);
             case "head" -> addHeadCommand(builder, args);
             case "tail" -> addTailCommand(builder, args);
             case "grep" -> builder.grep(args);
@@ -295,6 +330,25 @@ public class ShellTools extends AbstractTool {
             case "find" -> addFindCommand(builder, args);
             default -> null;
         };
+    }
+
+    // Operands are passed as File so that unix4j never expands wildcards; options are not supported
+    private Unix4jCommandBuilder addMvCommand(Unix4jCommandBuilder builder, String[] args, Path basePath) {
+        if (args.length < 2) {
+            throw new IllegalArgumentException("mv: missing file operand");
+        }
+        final List<File> files = new ArrayList<>();
+        for (final String arg : args) {
+            if (arg.startsWith("-")) {
+                throw new IllegalArgumentException("mv: options are not supported: " + arg);
+            }
+            final Path path = basePath.resolve(arg).normalize();
+            if (!path.startsWith(basepath)) {
+                throw new IllegalArgumentException("mv: trying to reach a file outside the project folder");
+            }
+            files.add(path.toFile());
+        }
+        return builder.mv(files.toArray(File[]::new));
     }
 
     private Unix4jCommandBuilder addCatCommand(Unix4jCommandBuilder builder, String[] args) {
