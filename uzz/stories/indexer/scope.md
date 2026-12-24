@@ -27,6 +27,9 @@ Every call sees the latest state of the index, including changes made by AddSumm
 ### Results and failures
 As for the other tools: an unknown id, a wrong `direction` or a rejected summary throws `ToolExecutionException` with a readable message, and an empty result is reported with a message, never as an empty value (langchain4j issue 4300). IndexFile reports a problem with the file as `FAILED: reason`.
 
+### Documentation
+Like other tools, IndexerTools are documented in the project README, and covers in particular how to glue the indexer object (which is not provided by  `IndexerTools`) with the `IndexerTools` instance
+
 ## In-Scope Capabilities
 * **IndexerTools class**:
   - [ ] Public class `IndexerTools` extending `AbstractTool`, built on `ste.ai:uzzo-indexer`
@@ -41,6 +44,7 @@ As for the other tools: an unknown id, a wrong `direction` or a rejected summary
   - [ ] `@ToolResources` declarations for the tools and the libraries they use, found by analysis and tests (see `resources/scope.md`)
   - [ ] Unit tests against a temporary repository and index, with no network access
   - [ ] The shaded `-all` jar still works with the indexer libraries (Lucene loads its codecs through `META-INF/services` files, which must be merged)
+  - [ ] Project readme update
 
 ## Out-of-Scope / Future Enhancements
 * Anything inside the index: classification, parsing, analyzers, ranking, embeddings, persistence, file watching (Uzzo Indexer)
