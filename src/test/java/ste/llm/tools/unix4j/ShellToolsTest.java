@@ -218,6 +218,89 @@ class ShellToolsTest {
     }
 
     @Test
+    void execute_mv_renames_a_file(@TempDir Path tempDir) throws Exception {
+        Files.writeString(tempDir.resolve("a.txt"), "hello");
+
+        ShellResult result = new ShellTools(tempDir).execute("mv a.txt b.txt");
+
+        then(result.exitCode()).isEqualTo(0);
+        then(tempDir.resolve("a.txt")).doesNotExist();
+        then(tempDir.resolve("b.txt")).hasContent("hello");
+    }
+
+    @Test
+    void execute_mv_moves_several_files_into_a_directory(@TempDir Path tempDir) throws Exception {
+        Files.writeString(tempDir.resolve("a.txt"), "a");
+        Files.writeString(tempDir.resolve("b.txt"), "b");
+        Files.createDirectory(tempDir.resolve("sub"));
+
+        ShellResult result = new ShellTools(tempDir).execute("mv a.txt b.txt sub");
+
+        then(result.exitCode()).isEqualTo(0);
+        then(tempDir.resolve("sub/a.txt")).hasContent("a");
+        then(tempDir.resolve("sub/b.txt")).hasContent("b");
+    }
+
+    @Test
+    void execute_mv_moves_a_directory_and_overwrites_a_file(@TempDir Path tempDir) throws Exception {
+        Files.createDirectory(tempDir.resolve("d"));
+        Files.writeString(tempDir.resolve("d/f.txt"), "f");
+        Files.writeString(tempDir.resolve("a.txt"), "a");
+        Files.writeString(tempDir.resolve("b.txt"), "b");
+
+        ShellTools tools = new ShellTools(tempDir);
+
+        then(tools.execute("mv d e").exitCode()).isEqualTo(0);
+        then(tempDir.resolve("e/f.txt")).hasContent("f");
+        then(tools.execute("mv a.txt b.txt").exitCode()).isEqualTo(0);
+        then(tempDir.resolve("b.txt")).hasContent("a");
+    }
+
+    @Test
+    void execute_mv_does_not_expand_wildcards(@TempDir Path tempDir) throws Exception {
+        Files.writeString(tempDir.resolve("a.txt"), "a");
+        Files.createDirectory(tempDir.resolve("sub"));
+
+        ShellResult result = new ShellTools(tempDir).execute("mv '*.txt' sub");
+
+        then(result.exitCode()).isNotEqualTo(0);
+        then(tempDir.resolve("a.txt")).exists();
+    }
+
+    @Test
+    void execute_mv_errors_leave_files_untouched(@TempDir Path tempDir) throws Exception {
+        Files.writeString(tempDir.resolve("a.txt"), "a");
+        Files.writeString(tempDir.resolve("b.txt"), "b");
+        Files.writeString(tempDir.resolve("c.txt"), "c");
+        ShellTools tools = new ShellTools(tempDir);
+
+        then(tools.execute("mv missing.txt x.txt").exitCode()).isNotEqualTo(0);
+        then(tools.execute("mv a.txt b.txt c.txt").exitCode()).isNotEqualTo(0);
+        then(tools.execute("mv a.txt nodir/x.txt").exitCode()).isNotEqualTo(0);
+        then(tools.execute("mv a.txt").exitCode()).isNotEqualTo(0);
+        then(tools.execute("mv -f a.txt x.txt").stderr()).contains("options are not supported");
+
+        then(tempDir.resolve("a.txt")).hasContent("a");
+        then(tempDir.resolve("b.txt")).hasContent("b");
+        then(tempDir.resolve("c.txt")).hasContent("c");
+    }
+
+    @Test
+    void execute_mv_rejects_paths_outside_the_base_directory(@TempDir Path tempDir) throws Exception {
+        Path base = Files.createDirectory(tempDir.resolve("base"));
+        Files.writeString(base.resolve("a.txt"), "a");
+        Files.writeString(tempDir.resolve("x.txt"), "x");
+        ShellTools tools = new ShellTools(base);
+
+        then(tools.execute("mv a.txt ../a.txt").stderr()).contains("outside the project folder");
+        then(tools.execute("mv ../x.txt x2.txt").stderr()).contains("outside the project folder");
+
+        then(base.resolve("a.txt")).exists();
+        then(tempDir.resolve("a.txt")).doesNotExist();
+        then(tempDir.resolve("x.txt")).exists();
+    }
+
+    @Test
     void execute_unknown_command_rejected(@TempDir Path tempDir) throws Exception {
         ShellTools tools = new ShellTools(tempDir);
         ShellResult result = tools.execute("nonexistentcmd");
