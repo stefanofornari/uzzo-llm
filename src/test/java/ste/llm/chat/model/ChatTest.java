@@ -19,6 +19,8 @@ package ste.llm.chat.model;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -71,5 +73,57 @@ class ChatTest {
         }
 
         then(failure.get()).isNull();
+    }
+
+    @Test
+    void new_chat_has_no_usage() {
+        final Chat chat = new Chat(new PromptMessage("Hello"));
+
+        then(chat.tokenUsage()).isNull();
+        then(chat.modelName()).isNull();
+    }
+
+    @Test
+    void token_usage_is_set_not_accumulated() {
+        final Chat chat = new Chat(new PromptMessage("Hello"));
+
+        chat.tokenUsage(new ChatTokenUsage(10, 20, 30, 10));
+        chat.tokenUsage(new ChatTokenUsage(15, 5, 20, 15));
+
+        then(chat.tokenUsage()).isEqualTo(new ChatTokenUsage(15, 5, 20, 15));
+    }
+
+    @Test
+    void setting_usage_notifies_listeners() {
+        final Chat chat = new Chat(new PromptMessage("Hello"));
+        final List<ChatTokenUsage> seen = new ArrayList<>();
+        chat.addTokenUsageListener(c -> seen.add(c.tokenUsage()));
+
+        chat.tokenUsage(new ChatTokenUsage(10, 20, 30, 10));
+        chat.tokenUsage(null);
+
+        then(seen).containsExactly(new ChatTokenUsage(10, 20, 30, 10), null);
+    }
+
+    @Test
+    void removed_listeners_are_not_notified() {
+        final Chat chat = new Chat(new PromptMessage("Hello"));
+        final List<Chat> seen = new ArrayList<>();
+        final java.util.function.Consumer<Chat> listener = seen::add;
+        chat.addTokenUsageListener(listener);
+        chat.removeTokenUsageListener(listener);
+
+        chat.tokenUsage(new ChatTokenUsage(1, 1, 2, 1));
+
+        then(seen).isEmpty();
+    }
+
+    @Test
+    void model_name_is_remembered() {
+        final Chat chat = new Chat(new PromptMessage("Hello"));
+
+        chat.modelName("gpt-4o");
+
+        then(chat.modelName()).isEqualTo("gpt-4o");
     }
 }

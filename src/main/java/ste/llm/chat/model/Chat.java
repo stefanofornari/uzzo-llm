@@ -17,16 +17,27 @@
 
 package ste.llm.chat.model;
 
-import dev.langchain4j.model.output.TokenUsage;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 import ste.lazyjava.safe.Safe;
 
+/**
+ * A chat: a prompt followed by the messages exchanged with the counterpart.
+ *
+ * <p>Besides the messages, a chat holds its {@link ChatTokenUsage} (including
+ * the context in use) and the name of the model answering. They are plain
+ * state, set by the client (e.g. the actor talking to the LLM), which decides
+ * how to compute them. Usage listeners are notified, on the thread of the
+ * caller, each time the token usage is set.
+ */
 public class Chat implements Safe {
     private final PromptMessage prompt;
     private final List<ChatMessage> messages = new CopyOnWriteArrayList<>();
-    private TokenUsage tokenUsage;
+    private final List<Consumer<Chat>> tokenUsageListeners = new CopyOnWriteArrayList<>();
+    private volatile ChatTokenUsage tokenUsage;
+    private volatile String modelName;
 
     public Chat(PromptMessage prompt) {
         requireNonNull(prompt, "prompt");
@@ -47,11 +58,50 @@ public class Chat implements Safe {
         return Collections.unmodifiableList(messages);
     }
 
-    public TokenUsage tokenUsage() {
+    public ChatTokenUsage tokenUsage() {
         return tokenUsage;
     }
 
-    public void tokenUsage(TokenUsage tokenUsage) {
+    /**
+     * Sets the token usage of this chat and notifies the usage listeners.
+     *
+     * @param tokenUsage the token usage, may be null
+     */
+    public void tokenUsage(ChatTokenUsage tokenUsage) {
         this.tokenUsage = tokenUsage;
+        notifyTokenUsageListeners();
+    }
+
+    /**
+     * Registers a listener notified each time the token usage is set.
+     *
+     * @param listener the listener, receiving this chat
+     */
+    public void addTokenUsageListener(final Consumer<Chat> listener) {
+        requireNonNull(listener, "listener");
+        tokenUsageListeners.add(listener);
+    }
+
+    /**
+     * Removes a listener added with {@link #addTokenUsageListener(Consumer)}.
+     *
+     * @param listener the listener to remove
+     */
+    public void removeTokenUsageListener(final Consumer<Chat> listener) {
+        tokenUsageListeners.remove(listener);
+    }
+
+    /** @return the name of the model answering in this chat, or null */
+    public String modelName() {
+        return modelName;
+    }
+
+    /** @param modelName the name of the model answering in this chat */
+    public void modelName(final String modelName) {
+        this.modelName = modelName;
+    }
+
+    private void notifyTokenUsageListeners() {
+        tokenUsageListeners.forEach(listener -> listener.accept(this));
     }
 }
