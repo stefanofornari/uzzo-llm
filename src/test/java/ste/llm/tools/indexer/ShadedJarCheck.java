@@ -46,7 +46,7 @@ public class ShadedJarCheck {
 
         final IndexWriterConfig config = new IndexWriterConfig(IndexAnalyzers.perField());
         config.setSimilarity(IndexSimilarities.perField());
-        try (IndexWriter writer = new IndexWriter(IndexDirectories.open(repo.resolve(".uzz-index")), config)) {
+        try (IndexWriter writer = new IndexWriter(IndexDirectories.open(repo.resolve(".uzzo-index")), config)) {
             final RepositoryIndexer indexer =
                 new RepositoryIndexer(writer, new SymbolExtractor(), new KbSectionSplitter());
             final IndexerTools tools =
