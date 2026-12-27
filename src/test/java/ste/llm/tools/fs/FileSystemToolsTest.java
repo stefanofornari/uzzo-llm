@@ -32,6 +32,12 @@ import static org.assertj.core.api.BDDAssertions.thenThrownBy;
 class FileSystemToolsTest {
 
     @Test
+    void readFile_description_says_the_whole_content_is_returned() throws Exception {
+        then(FileSystemTools.class.getMethod("readFile", String.class)
+            .getAnnotation(dev.langchain4j.agent.tool.Tool.class).value()).containsExactly("Reads the full content of a file by path");
+    }
+
+    @Test
     void readFile_returns_content(@TempDir Path tempDir) throws Exception {
         Path file = tempDir.resolve("test.txt");
         Files.writeString(file, "hello world");

@@ -137,7 +137,11 @@ public class IndexerTools extends AbstractTool implements Safe {
      * @return the source text; a truncated text ends with a truncation marker
      */
     @Tool(name = "FetchSnippet", value = {
-        "Fetches the exact source text of a document, given the id returned by Search, Outline or Neighbors.",
+        "Fetches the exact source text of a portion of a file, given its id as returned by Search, Outline or Neighbors:",
+        "a symbol (sym:<path>#<symbol>) or a knowledge base section (kb:<path>#<heading/subheading>);",
+        "a section id returns the text of that section only, not its subsections.",
+        "For a file with no portions, or to see a file from its start, use file:<path> (also kb:<path> without #section):",
+        "it returns the first part of the file, up to the size cap.",
         "The text is capped in size: a truncated text ends with '[truncated]'."
     })
     @ToolPolicy(READONLY)
@@ -169,8 +173,11 @@ public class IndexerTools extends AbstractTool implements Safe {
      */
     @Tool(name = "Search", value = {
         "Searches the indexed code and knowledge base (md) documents of the repository, by keyword and by meaning.",
-        "Returns the ranked hits (id, path, fqn, headingPath, score) without their content:",
-        "use FetchSnippet with the id of a hit to read its source."
+        "Returns the ranked hits (id, fileId, path, fqn, headingPath, score) without their content.",
+        "id is the matching portion of a file: sym:<path>#<symbol> for code, kb:<path>#<heading/subheading> for a",
+        "section of an md file; fileId is file:<path>, the whole file of the hit.",
+        "Use FetchSnippet with id to read the portion, or with fileId to read the first part of the file, up to the size cap;",
+        "use Outline with path to list the symbols or sections of the file."
     })
     @ToolPolicy(READONLY)
     public String search(
@@ -205,6 +212,7 @@ public class IndexerTools extends AbstractTool implements Safe {
         for (final SearchHit hit: hits) {
             result.put(new JSONObject()
                 .put("id", hit.id())
+                .put("fileId", hit.path() == null ? JSONObject.NULL : "file:" + hit.path())
                 .put("path", orNull(hit.path()))
                 .put("fqn", orNull(hit.fqn()))
                 .put("headingPath", orNull(hit.headingPath()))

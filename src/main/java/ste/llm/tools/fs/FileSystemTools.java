@@ -53,7 +53,7 @@ public class FileSystemTools extends AbstractTool {
      * @param path the file path relative to the project
      * @return the file content, or an error message if it could not be read
      */
-    @Tool(name = "ReadFile", value = "Read the content of a file by path")
+    @Tool(name = "ReadFile", value = "Reads the full content of a file by path")
     @ToolPolicy(READONLY)
     public String readFile(
         @P("path of the file to read")

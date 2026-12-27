@@ -67,7 +67,46 @@ class IndexerToolsTest {
         final JSONObject first = hits.getJSONObject(0);
         then(first.getString("path")).isEqualTo("src/OrderService.java");
         then(first.getString("fqn")).contains("OrderService");
-        then(first.keySet()).contains("id", "path", "fqn", "headingPath", "score");
+        then(first.keySet()).contains("id", "fileId", "path", "fqn", "headingPath", "score");
+        then(first.getString("fileId")).isEqualTo("file:src/OrderService.java");
+    }
+
+    @Test
+    void search_hits_give_the_id_of_their_whole_file() throws Exception {
+        index.write("docs/guide.md", "# Guide\n\n" + "guide text. ".repeat(20) + "\n\n## Usage\n\n" + "usage text. ".repeat(20) + "\n");
+        index.reindex();
+
+        final JSONArray hits = new JSONArray(tools.search("usage", 5));
+
+        then(hits.getJSONObject(0).getString("id")).startsWith("kb:docs/guide.md#");
+        then(hits.getJSONObject(0).getString("fileId")).isEqualTo("file:docs/guide.md");
+        then(tools.fetchSnippet(hits.getJSONObject(0).getString("fileId"))).contains("guide text.").contains("usage text.");
+    }
+
+    @Test
+    void fetchSnippet_returns_the_first_part_of_a_whole_file_up_to_the_cap() throws Exception {
+        index.write("docs/big.md", "# Big\n\n" + "start text. ".repeat(10) + "\n\n" + "end text. ".repeat(200) + "\n");
+        index.reindex();
+        final IndexerTools small = new IndexerTools(repo, index.indexer(), index.writer(), index.embeddings(), 300);
+
+        final String text = small.fetchSnippet("file:docs/big.md");
+
+        then(text).startsWith("# Big").contains("start text.").endsWith("[truncated]");
+        then(text.length()).isLessThan(400);
+    }
+
+    @Test
+    void search_and_fetchSnippet_descriptions_explain_the_ids() throws Exception {
+        final String search = description("search", String.class, int.class);
+        final String fetch = description("fetchSnippet", String.class);
+
+        then(search).contains("sym:<path>#", "kb:<path>#", "file:<path>", "fileId", "first part of the file, up to the size cap", "Outline");
+        then(fetch).contains("portion", "section", "not its subsections", "file:<path>", "first", "[truncated]");
+    }
+
+    private static String description(final String method, final Class<?>... types) throws Exception {
+        return String.join(" ", IndexerTools.class.getMethod(method, types)
+            .getAnnotation(dev.langchain4j.agent.tool.Tool.class).value());
     }
 
     @Test
