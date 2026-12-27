@@ -16,9 +16,9 @@ Every call sees the latest state of the index, including changes made by AddSumm
 ### Operations
 | Tool | Policy | Behaviour |
 |------|--------|-----------|
-| Search | READONLY | `query`, `maxResults`: ranked hits (id, path, fully qualified name, heading path, score) over code and specs, by keyword and by meaning; never the content |
-| FetchSnippet | READONLY | `id`: exact source text of a document, capped in size; a truncated result is marked as such |
-| Outline | READONLY | `path`: id, kind, signature and first javadoc line of each symbol of a file, in source order; no bodies; empty javadoc line when there is none |
+| Search | READONLY | `query`, `maxResults`: ranked hits (id, path, fully qualified name, heading path, score) over code and knowledge base (md) documents, by keyword and by meaning; never the content |
+| FetchSnippet | READONLY | `id`: exact source text of a document, capped in size; a truncated result is marked as such; `kb:<path>` without section returns the whole file |
+| Outline | READONLY | `path`: for a code file, id, kind, signature and first javadoc line of each symbol; for an md file, the whole file entry then each heading section with id, heading path, first line of text and line range; for any other file, its `file:<path>` entry only; in source order, no content |
 | Neighbors | READONLY | `id` of a method, `direction` `callees` or `callers`: callees are returned as the names of the called methods, callers as document ids; calls are resolved within the same file only |
 | RepoMap | READONLY | `directory` (empty or `.` for all): file tree with the summary line of each file; files without a summary are marked unsummarized, never given an invented one |
 | AddSummary | READWRITE | `id`, `summary`, `keywords`, `responsibilities`: records them on a document for later searches and sessions; rejected for methods and constructors |

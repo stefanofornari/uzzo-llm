@@ -160,7 +160,7 @@ public class IndexerTools extends AbstractTool implements Safe {
     }
 
     /**
-     * Searches code and specs by keyword and by meaning.
+     * Searches code and knowledge base documents by keyword and by meaning.
      *
      * @param query the words or the description of what to look for
      * @param maxResults the maximum number of hits
@@ -168,7 +168,7 @@ public class IndexerTools extends AbstractTool implements Safe {
      * @return the ranked hits as a JSON array, never with their content
      */
     @Tool(name = "Search", value = {
-        "Searches the indexed code and specs of the repository, by keyword and by meaning.",
+        "Searches the indexed code and knowledge base (md) documents of the repository, by keyword and by meaning.",
         "Returns the ranked hits (id, path, fqn, headingPath, score) without their content:",
         "use FetchSnippet with the id of a hit to read its source."
     })
@@ -215,15 +215,22 @@ public class IndexerTools extends AbstractTool implements Safe {
     }
 
     /**
-     * Lists the symbols of a file with their signatures.
+     * Lists the shape of a file: the symbols of a code file, or the whole-file
+     * entry followed by the sections of a markdown file. The extensions in the
+     * description must match {@link ste.uzzo.kb.indexer.FileClassifier}.
      *
      * @param path the path of the file, relative to the base directory
      *
-     * @return the symbols in source order as a JSON array, never with their bodies
+     * @return the entries in source order as a JSON array, never with their content
      */
     @Tool(name = "Outline", value = {
-        "Returns the shape of a file: id, kind, signature and first javadoc line of each symbol,",
-        "in source order and without bodies. Use it to decide what to FetchSnippet next."
+        "Returns the shape of a file, in source order and without content:",
+        "- code files (java, kt, scala, groovy, py, js, ts, go, rb, c, cpp, h, cs): id, kind, signature",
+        "and first javadoc line of each symbol;",
+        "- md files: the whole file (kind 'file'), then id, kind 'section', heading path (signature),",
+        "first line of text (firstJavadocLine) and line range (startLine, endLine) of each heading section;",
+        "- any other file: only its 'file:<path>' entry, which fetches the whole file.",
+        "Use the ids with FetchSnippet."
     })
     @ToolPolicy(READONLY)
     public String outline(@P("the path of the file, relative to the base directory") final String path) {
@@ -246,7 +253,7 @@ public class IndexerTools extends AbstractTool implements Safe {
         }
 
         if (entries.isEmpty()) {
-            return "No symbol found in '" + relative + "': the file is not indexed or has no symbols";
+            return "Nothing to outline in '" + relative + "': the file is not indexed";
         }
 
         final JSONArray result = new JSONArray();
@@ -257,6 +264,11 @@ public class IndexerTools extends AbstractTool implements Safe {
                 .put("signature", entry.signature())
                 .put("firstJavadocLine", entry.firstJavadocLine())
             );
+            if (entry.startLine() > 0) {
+                result.getJSONObject(result.length() - 1)
+                    .put("startLine", entry.startLine())
+                    .put("endLine", entry.endLine());
+            }
         }
         return result.toString();
     }
@@ -391,7 +403,7 @@ public class IndexerTools extends AbstractTool implements Safe {
      * @return a confirmation
      */
     @Tool(name = "AddSummary", value = {
-        "Records a summary, keywords and responsibilities on a file, class or spec section,",
+        "Records a summary, keywords and responsibilities on a file, class or kb section,",
         "so that Search finds it by them and RepoMap shows the summary. Not allowed on methods or constructors."
     })
     @ToolPolicy(READWRITE)

@@ -86,7 +86,7 @@ class IndexerToolsTest {
     }
 
     @Test
-    void search_covers_code_and_specs() throws Exception {
+    void search_covers_code_and_kb_documents() throws Exception {
         index.write("src/Invoice.java", "package shop;\npublic class Invoice {\n}\n");
         index.write("docs/invoice.md", "# Invoice\n\nThe invoice is a document.\n");
         index.reindex();
@@ -206,12 +206,67 @@ class IndexerToolsTest {
     }
 
     @Test
-    void outline_reports_a_file_without_symbols() throws Exception {
-        index.write("docs/readme.md", "# Title\n\nSome text.\n");
+    void outline_lists_the_whole_file_and_the_sections_of_a_markdown_file() throws Exception {
+        final String intro = "intro text. ".repeat(20);
+        final String usage = "usage text. ".repeat(20);
+        index.write("docs/readme.md", "# Title\n\n" + intro + "\n\n## Usage\n\n" + usage + "\n");
         index.reindex();
 
-        then(tools.outline("docs/readme.md")).contains("No symbol found").contains("docs/readme.md");
-        then(tools.outline("src/Missing.java")).contains("No symbol found");
+        final JSONArray outline = new JSONArray(tools.outline("docs/readme.md"));
+
+        then(outline.length()).isEqualTo(3);
+        then(outline.getJSONObject(0).getString("id")).isEqualTo("file:docs/readme.md");
+        then(outline.getJSONObject(0).getString("kind")).isEqualTo("file");
+        final JSONObject section = outline.getJSONObject(2);
+        then(section.getString("id")).isEqualTo("kb:docs/readme.md#title/usage");
+        then(section.getString("kind")).isEqualTo("section");
+        then(section.getString("signature")).isEqualTo("Title / Usage");
+        then(section.getString("firstJavadocLine")).startsWith("usage text.").endsWith("…").hasSizeLessThanOrEqualTo(121);
+        then(section.getInt("startLine")).isEqualTo(5);
+        then(section.getInt("endLine")).isEqualTo(7);
+        for (int i = 0; i < outline.length(); i++) {
+            then(tools.fetchSnippet(outline.getJSONObject(i).getString("id"))).isNotBlank();
+        }
+        then(tools.fetchSnippet(section.getString("id"))).contains("usage text.").doesNotContain("intro text.");
+    }
+
+    @Test
+    void outline_lists_only_the_whole_file_of_any_other_file() throws Exception {
+        index.write("docs/login.feature", "Feature: Login\n\n  Scenario: ok\n");
+        index.reindex();
+
+        final JSONArray outline = new JSONArray(tools.outline("docs/login.feature"));
+
+        then(outline.length()).isEqualTo(1);
+        then(outline.getJSONObject(0).getString("id")).isEqualTo("file:docs/login.feature");
+        then(outline.getJSONObject(0).has("startLine")).isFalse();
+        then(tools.fetchSnippet("file:docs/login.feature")).contains("Scenario: ok");
+    }
+
+    @Test
+    void outline_reports_a_file_that_is_not_indexed() throws Exception {
+        then(tools.outline("src/Missing.java")).contains("Nothing to outline").contains("src/Missing.java");
+    }
+
+    @Test
+    void outline_description_lists_the_extensions_of_each_kind_of_file() throws Exception {
+        final String description = String.join(" ", IndexerTools.class
+            .getMethod("outline", String.class).getAnnotation(dev.langchain4j.agent.tool.Tool.class).value());
+
+        for (final String extension: ste.uzzo.kb.indexer.FileClassifier.codeExtensions()) {
+            then(description).containsPattern("[ (]" + extension + "[,)]");
+        }
+        for (final String extension: ste.uzzo.kb.indexer.FileClassifier.kbExtensions()) {
+            then(description).contains(extension + " files");
+        }
+    }
+
+    @Test
+    void fetchSnippet_returns_the_whole_file_for_a_kb_id_without_section() throws Exception {
+        index.write("docs/guide.md", "# First\n\n" + "first text. ".repeat(20) + "\n\n# Second\n\n" + "second text. ".repeat(20) + "\n");
+        index.reindex();
+
+        then(tools.fetchSnippet("kb:docs/guide.md")).contains("first text.").contains("second text.");
     }
 
     @Test
@@ -413,39 +468,39 @@ class IndexerToolsTest {
     }
 
     @Test
-    void fetchSnippet_returns_only_the_requested_spec_section() throws Exception {
+    void fetchSnippet_returns_only_the_requested_kb_section() throws Exception {
         final String first = "first section text. ".repeat(15);
         final String second = "second section text. ".repeat(15);
         index.write("docs/guide.md", "# First\n\n" + first + "\n\n# Second\n\n" + second + "\n");
         index.reindex();
 
-        final String text = tools.fetchSnippet(specId("Second"));
+        final String text = tools.fetchSnippet(kbId("Second"));
 
         then(text).contains("second section text.").doesNotContain("first section text.");
     }
 
     @Test
-    void fetchSnippet_caps_a_large_spec_section() throws Exception {
+    void fetchSnippet_caps_a_large_kb_section() throws Exception {
         index.write("docs/guide.md", "# First\n\n" + "first text. ".repeat(30)
             + "\n\n# Big\n\n" + "big text. ".repeat(200) + "\n");
         index.reindex();
         final IndexerTools small = new IndexerTools(repo, index.indexer(), index.writer(), index.embeddings(), 300);
 
-        final String text = small.fetchSnippet(specId("Big"));
+        final String text = small.fetchSnippet(kbId("Big"));
 
         then(text).endsWith("[truncated]").doesNotContain("first text.");
         then(text.length()).isLessThan(400);
     }
 
-    private String specId(final String heading) {
+    private String kbId(final String heading) {
         final JSONArray hits = new JSONArray(tools.search(heading, 10));
         for (int i = 0; i < hits.length(); i++) {
             final String id = hits.getJSONObject(i).getString("id");
-            if (id.startsWith("spec:") && id.toLowerCase().endsWith("#" + heading.toLowerCase())) {
+            if (id.startsWith("kb:") && id.toLowerCase().endsWith("#" + heading.toLowerCase())) {
                 return id;
             }
         }
-        throw new AssertionError("no spec section " + heading + " in " + hits);
+        throw new AssertionError("no kb section " + heading + " in " + hits);
     }
 
     private String symbolId(final String method) {

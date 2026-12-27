@@ -30,7 +30,7 @@ import ste.uzzo.kb.indexer.analysis.IndexAnalyzers;
 import ste.uzzo.kb.indexer.embedding.EmbeddingGenerator;
 import ste.uzzo.kb.indexer.pipeline.RepositoryIndexer;
 import ste.uzzo.kb.indexer.similarity.IndexSimilarities;
-import ste.uzzo.kb.indexer.spec.SpecSectionSplitter;
+import ste.uzzo.kb.indexer.section.KbSectionSplitter;
 import ste.uzzo.kb.indexer.summary.DocumentSummaryWriter;
 import ste.uzzo.kb.indexer.symbol.SymbolExtractor;
 
@@ -50,7 +50,7 @@ class IndexerTestSupport implements AutoCloseable {
         final IndexWriterConfig config = new IndexWriterConfig(IndexAnalyzers.perField());
         config.setSimilarity(IndexSimilarities.perField());
         this.writer = new IndexWriter(directory, config);
-        this.indexer = new RepositoryIndexer(writer, new SymbolExtractor(), new SpecSectionSplitter());
+        this.indexer = new RepositoryIndexer(writer, new SymbolExtractor(), new KbSectionSplitter());
     }
 
     RepositoryIndexer indexer() {

@@ -57,6 +57,7 @@ Domain scope: `indexer/scope.md`
 | US-000032 | Use IndexerTools from the Shaded Jar | DONE |
 | US-000033 | Document IndexerTools and How to Integrate It | DONE |
 | US-000034 | Fetch the Text of a Spec Section | DONE |
+| US-000035 | Outline the Sections of a Markdown File | DONE |
 
 ### Keywords
 - stories
