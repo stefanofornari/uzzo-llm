@@ -19,18 +19,18 @@ Domain scope: `git/scope.md`
 
 | id | title | status |
 |----|-------|--------|
-| US-000008 | See the Status of the Repository | WIP |
-| US-000009 | Limit the Size of Git Tool Output | WIP |
-| US-000010 | Inspect Uncommitted Changes | WIP |
-| US-000011 | Browse the History | WIP |
-| US-000012 | List and Create Branches | WIP |
-| US-000013 | Stage and Commit Changes | WIP |
-| US-000014 | Switch Branch | WIP |
-| US-000015 | Fetch Only from the Allowed Repository | WIP |
-| US-000016 | Authenticate to the Remote with a Token | WIP |
-| US-000017 | Pull New Commits Fast-Forward Only | WIP |
-| US-000018 | Push a Branch | WIP |
-| US-000022 | Initialize a Repository | WIP |
+| US-000008 | See the Status of the Repository | DONE |
+| US-000009 | Limit the Size of Git Tool Output | DONE |
+| US-000010 | Inspect Uncommitted Changes | DONE |
+| US-000011 | Browse the History | DONE |
+| US-000012 | List and Create Branches | DONE |
+| US-000013 | Stage and Commit Changes | DONE |
+| US-000014 | Switch Branch | DONE |
+| US-000015 | Fetch Only from the Allowed Repository | DONE |
+| US-000016 | Authenticate to the Remote with a Token | DONE |
+| US-000017 | Pull New Commits Fast-Forward Only | DONE |
+| US-000018 | Push a Branch | DONE |
+| US-000022 | Initialize a Repository | DONE |
 
 ## resources
 Domain scope: `resources/scope.md`
