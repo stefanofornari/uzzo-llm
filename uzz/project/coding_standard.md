@@ -1,7 +1,7 @@
 # Coding Standard
 
 ## Purpose
-This document defines the coding conventions for the Uzzo Workflow project.
+This document defines the coding conventions for the project.
 
 ## General Principles
 - Prefer clear, readable, and maintainable code.

@@ -10,7 +10,7 @@ Domain scope: `shell/scope.md`
 | id | title | status |
 |----|-------|--------|
 | US-000001 | Execute Basic Unix Commands to Manipulate Files and Content | DONE |
-| US-000002 | Pipe Multiple Commands So Output of One Feeds the Next | TODO |
+| US-000002 | Pipe Multiple Commands So Output of One Feeds the Next | DONE |
 | US-000003 | Get Structured Output with Stdout, Stderr, and Exit Code | TODO |
 | US-000023 | Move and Rename Files | DONE |
 
@@ -37,8 +37,8 @@ Domain scope: `resources/scope.md`
 
 | id | title | status |
 |----|-------|--------|
-| US-000019 | Declare the Resources a Tool Requires Access To | WIP |
-| US-000020 | Declare the Resources Required by GitTools, FileSystemTools and UtilTools | WIP |
+| US-000019 | Declare the Resources a Tool Requires Access To | DONE |
+| US-000020 | Declare the Resources Required by GitTools, FileSystemTools and UtilTools | DONE |
 | US-000021 | Declare the Resources Required by ShellTools | DONE |
 
 ## indexer

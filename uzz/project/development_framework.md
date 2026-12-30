@@ -2,27 +2,26 @@
 
 ## Purpose
 
-[How this project is built, tested, and run.]
+How the Uzzo LLM library is built, tested, and run.
 
 ## Technology Stack
 
-- **Language / Runtime**: [LANGUAGE AND VERSION]
-- **Frameworks / Libraries**:
-  - com.github.stefanofornari:easyjava-core for Safe code execution (see ../library/lazyjava/README.md)
+- **Language / Runtime**: Java 21 LTS (run with `-Djava.security.manager=allow`)
+- **Frameworks / Libraries**: LangChain4j, com.github.stefanofornari:lazy-java
 - **Build Tool**: Maven
-- **Test Tools**: JUnit5
+- **Test Tools**: JUnit Jupiter and AssertJ, Maven Surefire
 
 ## Development Workflow
 
-- [e.g. TDD: write a failing test, make it pass, refactor]
-- [Branching, review, or release convention]
-- [Additional workflow rule]
+- Follow TDD where practical: write a failing test, make it pass, then refactor.
+- Keep the server buildable and startable after every change.
+- Verify changes with `mvn clean package` before handing them over.
 
 ## Build and Execution
 
-- **Build**: `mvn clean install`
+- **Build**: `mvn clean package`
 - **Test**: `mvn test`
-- **Run**: `[RUN COMMAND]`
+- **Install**: `mvn clean install`
 
 ### Keywords
 - development-framework
