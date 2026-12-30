@@ -10,7 +10,7 @@ The tool takes a command string (pipe-only syntax) and returns a structured resu
 Commands are executed via tools4j/unix4j (MIT licence, Maven Central, `org.unix4j:unix4j-command:0.6`). unix4j is a Java library with a fluent API; the tool adds a thin layer that parses the pipe expression into a unix4j chain.
 
 ### Commands
-`cat`, `cd`, `cut`, `echo`, `find`, `grep`, `head`, `ls`, `mv`, `sed`, `sort`, `tail`, `uniq`, `wc`, `xargs`, with the options unix4j supports, in the usual Unix spelling. An unknown command or an invalid option is reported on stderr with a non-zero exit code.
+`cat`, `cd`, `cut`, `echo`, `find`, `grep`, `head`, `ls`, `mv`, `sed`, `sort`, `tail`, `uniq`, `wc`, `xargs`, with the options unix4j supports, in the usual Unix spelling. An unknown command or an invalid option is reported on stderr with a non-zero exit code; the error lists the available commands. The tool and parameter descriptions given to the LLM list the available commands and the syntax limits, so the model does not assume a full Unix shell (issue #3).
 
 ### Expression syntax
 A pipe-only string such as `cat a.txt | grep -i foo | sort | uniq`. Arguments may be single or double quoted. There is no other shell syntax in this version: `;`, `&&`, `||`, `>`, `>>`, `<`, `$()` and backticks are reported on stderr with a non-zero exit code.
@@ -25,7 +25,7 @@ Every call returns a structured result containing stdout, stderr, and an exit co
 Output returned to the caller is truncated at a configurable limit (default 2 KB / 2048 bytes, never cutting a UTF-8 character). When the output exceeds the limit, the result indicates truncation and provides the total size. The full output is not saved anywhere (no session temporary directory in this module).
 
 ### Read-write
-`ShellTools` may run commands that modify files; its `execute` method is declared `@ToolPolicy(READWRITE)` and the resources required by the commands are declared on the class. Every file-modifying command must keep all paths inside the base directory. `mv` moves or renames files and directories, with the usual behaviour: an existing destination file is overwritten, several sources can be moved into an existing directory, a missing destination parent directory is an error (it is not created). Its operands are literal paths (no wildcard expansion), no `mv` option is supported, and it can only be the first command of a pipeline. `cp`, `rm`, `tee` and redirection stay in scope for later investigation.
+`ShellTools` may run commands that modify files; its `execute` method is declared `@ToolPolicy(READWRITE)` and the resources required by the commands are declared on the class. Every file-modifying command must keep all paths inside the base directory. `mv` moves or renames files and directories, with the usual behaviour: an existing destination file is overwritten, several sources can be moved into an existing directory, a missing destination parent directory is an error (it is not created). It supports the unix4j options `-b`, `-f`, `-n`, `-T`, `-u`, `-v`, `--suffix SUFFIX` and `--targetDirectory DIR` (named operands require `--paths` before the files), `*` and `?` are expanded in the sources, and it cannot be used in a pipeline (it fails as an unknown command there). The `--targetDirectory` value must also stay inside the base directory, and the `--suffix` value must not contain a path separator. `cp`, `rm`, `tee` and redirection stay in scope for later investigation.
 
 ### Adding a command
 See the class Javadoc of `ShellTools` for the checklist: whitelist, source/processor command builders, resources, docs and tests.
@@ -45,13 +45,14 @@ See the class Javadoc of `ShellTools` for the checklist: whitelist, source/proce
 
 * **mv command** (in `ShellTools`):
   - [ ] `mv <sources...> <destination>`: rename, move into a directory, move several sources into a directory, overwrite of an existing destination file
+  - [ ] `mv` options (`-b`, `-f`, `-n`, `-T`, `-u`, `-v`, `--suffix`, `--targetDirectory`) and wildcard expansion of sources
   - [ ] Uses the unix4j `mv` command (`unix4j-command` 0.7-SNAPSHOT)
-  - [ ] Paths outside the base directory are rejected; missing sources, missing destination parents and options are reported on stderr with a non-zero exit code
+  - [ ] Paths outside the base directory are rejected; missing sources, missing destination parents and invalid options are reported on stderr with a non-zero exit code
 
 ## Out-of-Scope / Future Enhancements
 * Persistent working directory across calls (`cd` that sticks)
 * File mutation commands in `ShellTools` other than `mv`: `cp`, `rm`, `tee`, redirection (`>`, `>>`)
-* `mv`: wildcard expansion of sources, `mv` options (backup, noClobber, update, verbose), creation of missing destination parent directories
+* `mv`: creation of missing destination parent directories, GNU short forms `-t` and `-S`
 * Additional shell syntax: `;`, `&&`, `||`, `<`, command substitution, globbing, variables, environment expansion, script files
 * Running external processes (`java`, `mvn`, etc.)
 * One MCP tool per command, structured (JSON) pipeline input
