@@ -58,7 +58,8 @@ import static ste.llm.tools.ToolPolicy.Policy.READWRITE;
  * is available only if it is wired in all of these places, otherwise it is
  * rejected with "unsupported command" (or "unknown command" in a pipeline).
  * <ol>
- *   <li>add its name to {@link #SUPPORTED_COMMANDS};</li>
+ *   <li>add its name to {@link #COMMANDS} (this updates both the whitelist
+ *       and the tool descriptions shown to the LLM);</li>
  *   <li>add a {@code case} to {@code buildSourceCommand}, used when the
  *       command is first in the pipeline (no input);</li>
  *   <li>add a {@code case} to {@code buildProcessorCommand}, used when the
@@ -67,7 +68,8 @@ import static ste.llm.tools.ToolPolicy.Policy.READWRITE;
  *   <li>if the command needs special argument handling, add an
  *       {@code addXxxCommand} helper (see {@code addFindCommand});</li>
  *   <li>update the command lists in this Javadoc and in
- *       {@link #execute(String)}, and in {@code uzz/stories/shell/scope.md};</li>
+ *       {@link #execute(String)}, and in {@code uzz/stories/shell/scope.md};
+ *       the tool descriptions are generated from {@link #COMMANDS};</li>
  *   <li>add a test in {@code ShellToolsTest}; make sure the unix4j version in
  *       {@code pom.xml} contains the command.</li>
  * </ol>
@@ -82,11 +84,17 @@ public class ShellTools extends AbstractTool {
 
     private final int outputLimit;
 
-    /** Whitelist checked before execution; see the class Javadoc to add a command. */
-    private static final List<String> SUPPORTED_COMMANDS = List.of(
-            "cat", "cd", "cut", "echo", "find", "grep",
-            "head", "ls", "mv", "sed", "sort", "tail", "uniq", "wc", "xargs"
-    );
+    /**
+     * Comma separated list of the available commands. It is a compile-time
+     * constant so that it can be used in the tool descriptions, and it is the
+     * single source of {@link #SUPPORTED_COMMANDS}; see the class Javadoc to
+     * add a command.
+     */
+    static final String COMMANDS =
+            "cat, cd, cut, echo, find, grep, head, ls, mv, sed, sort, tail, uniq, wc, xargs";
+
+    /** Whitelist checked before execution, derived from {@link #COMMANDS}. */
+    private static final List<String> SUPPORTED_COMMANDS = List.of(COMMANDS.split(",\\s*"));
 
     private static final Pattern UNSUPPORTED_SYNTAX_PATTERN = Pattern.compile(
             ";|&&|\\|\\||>|>>|<|\\$\\s*\\(|`|\\$\\{"
@@ -120,9 +128,9 @@ public class ShellTools extends AbstractTool {
      * Supports pipes (|) to chain commands. Supported commands: cat, cd, cut,
      * echo, find, grep, head, ls, mv, sed, sort, tail, uniq, wc, xargs.
      * <p>
-     * {@code mv} moves or renames files inside the base directory, takes no
-     * options and does not expand wildcards. It can only be the first command
-     * of a pipeline.
+     * {@code mv} moves or renames files inside the base directory; it
+     * supports the unix4j options and wildcards in the sources, and cannot be
+     * used in a pipeline.
      * <p>
      * The command string is parsed and validated. Unsupported shell syntax
      * (e.g., ;, &&, ||, >, >>, <, $(), backticks, variables) is rejected.
@@ -130,10 +138,17 @@ public class ShellTools extends AbstractTool {
      * @param command the command string to execute
      * @return a ShellResult containing stdout, stderr, exit code, and truncation metadata
      */
-    @Tool(name = "ExecuteShell", value = "Execute a Unix command or pipeline and return structured output")
+    @Tool(name = "ExecuteShell", value = {
+        "Execute a Unix-like command or pipeline in the project folder and return stdout, stderr and exit code.",
+        "This is NOT a full shell: only these commands are available: " + COMMANDS + ".",
+        "Any other command (e.g. rm, cp, mkdir, touch, awk, tee, java, mvn, git) is rejected.",
+        "Only pipes (|) are supported to chain commands; ;, &&, ||, >, >>, <, $(), backticks and variables are rejected.",
+        "mv supports -b, -f, -n, -T, -u, -v, --suffix SUFFIX and --targetDirectory DIR (named operands need --paths before the files, e.g. 'mv -b --suffix .bak --paths a.txt b.txt'); * and ? are expanded in sources; mv cannot be used in a pipeline.",
+        "cd only applies to the current call."
+    })
     @ToolPolicy(READWRITE)
     public ShellResult execute(
-            @P("Unix command or pipeline to execute (e.g., 'cat file.txt | grep pattern')")
+            @P("Command or pipeline, e.g. 'cat file.txt | grep pattern'")
             final String command
     ) {
         progress("🐚 Executing: " + command);
@@ -153,7 +168,7 @@ public class ShellTools extends AbstractTool {
         int exitCode = 0;
         try {
             // Split by pipe and execute pipeline
-            final String[] pipeParts = command.split("\\|");
+            final String[] pipeParts = splitPipeline(command);
             Path currentBasePath = basepath;
 
             // Execute each command in the pipeline sequentially
@@ -173,7 +188,7 @@ public class ShellTools extends AbstractTool {
 
                 final String cmdName = tokens[0];
                 if (!SUPPORTED_COMMANDS.contains(cmdName)) {
-                    final String msg = "unsupported command: " + cmdName;
+                    final String msg = "unsupported command: " + cmdName + " (available commands: " + COMMANDS + ")";
                     progress("❌ " + msg);
                     return new ShellResult("", msg, 1, false, 0, 0);
                 }
@@ -332,23 +347,30 @@ public class ShellTools extends AbstractTool {
         };
     }
 
-    // Operands are passed as File so that unix4j never expands wildcards; options are not supported
+    /**
+     * Adds a {@code mv} to the builder, passing the arguments as they are to
+     * unix4j, which parses the options and expands wildcards in the sources.
+     * Before that, every path operand (including the {@code --targetDirectory}
+     * value) must stay inside the base directory, and the {@code --suffix}
+     * value must not contain a path separator, as it is appended to the
+     * destination path to name the backup file.
+     */
     private Unix4jCommandBuilder addMvCommand(Unix4jCommandBuilder builder, String[] args, Path basePath) {
-        if (args.length < 2) {
-            throw new IllegalArgumentException("mv: missing file operand");
-        }
-        final List<File> files = new ArrayList<>();
-        for (final String arg : args) {
-            if (arg.startsWith("-")) {
-                throw new IllegalArgumentException("mv: options are not supported: " + arg);
+        for (int i = 0; i < args.length; i++) {
+            final String arg = args[i];
+            if ("--suffix".equals(arg) && i + 1 < args.length) {
+                final String suffix = args[++i];
+                if (suffix.contains("/") || suffix.contains(File.separator)) {
+                    throw new IllegalArgumentException("mv: trying to reach a file outside the project folder");
+                }
+            } else if (!arg.startsWith("-") || "--targetDirectory".equals(arg)) {
+                final String operand = arg.startsWith("-") ? (i + 1 < args.length ? args[++i] : ".") : arg;
+                if (!basePath.resolve(operand).normalize().startsWith(basepath)) {
+                    throw new IllegalArgumentException("mv: trying to reach a file outside the project folder");
+                }
             }
-            final Path path = basePath.resolve(arg).normalize();
-            if (!path.startsWith(basepath)) {
-                throw new IllegalArgumentException("mv: trying to reach a file outside the project folder");
-            }
-            files.add(path.toFile());
         }
-        return builder.mv(files.toArray(File[]::new));
+        return builder.mv(args);
     }
 
     private Unix4jCommandBuilder addCatCommand(Unix4jCommandBuilder builder, String[] args) {
@@ -551,6 +573,37 @@ public class ShellTools extends AbstractTool {
             return builder.wc();
         }
         return builder.wc(args);
+    }
+
+    /**
+     * Splits a pipeline into its commands, cutting only on {@code |} characters
+     * outside single or double quotes (e.g. {@code grep 'a|b'} stays one command).
+     * Empty commands are kept so that the caller can report them.
+     *
+     * @param command the pipeline to split
+     * @return the commands of the pipeline, untrimmed
+     */
+    private String[] splitPipeline(final String command) {
+        final List<String> parts = new ArrayList<>();
+        final StringBuilder current = new StringBuilder();
+        boolean inSingleQuote = false;
+        boolean inDoubleQuote = false;
+
+        for (final char c : command.toCharArray()) {
+            if (c == '\'' && !inDoubleQuote) {
+                inSingleQuote = !inSingleQuote;
+            } else if (c == '"' && !inSingleQuote) {
+                inDoubleQuote = !inDoubleQuote;
+            } else if (c == '|' && !inSingleQuote && !inDoubleQuote) {
+                parts.add(current.toString());
+                current.setLength(0);
+                continue;
+            }
+            current.append(c);
+        }
+        parts.add(current.toString());
+
+        return parts.toArray(String[]::new);
     }
 
     private String[] parseCommand(final String command) {

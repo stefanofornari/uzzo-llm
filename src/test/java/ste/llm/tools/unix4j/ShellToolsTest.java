@@ -17,6 +17,7 @@
 
 package ste.llm.tools.unix4j;
 
+import dev.langchain4j.agent.tool.Tool;
 import dev.langchain4j.exception.ToolExecutionException;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -28,6 +29,29 @@ import static org.assertj.core.api.BDDAssertions.then;
 import static org.assertj.core.api.BDDAssertions.thenThrownBy;
 
 class ShellToolsTest {
+
+    private static final String[] COMMANDS = {
+        "cat", "cd", "cut", "echo", "find", "grep", "head", "ls", "mv",
+        "sed", "sort", "tail", "uniq", "wc", "xargs"
+    };
+
+    @Test
+    void tool_description_lists_available_commands_and_syntax_limits() throws Exception {
+        final String description = String.join(" ",
+            ShellTools.class.getMethod("execute", String.class).getAnnotation(Tool.class).value()
+        );
+
+        then(description).contains(COMMANDS).contains("only").contains("|").contains(";", "&&", ">")
+            .contains("mv supports", "--paths", "cannot be used in a pipeline");
+    }
+
+    @Test
+    void unsupported_command_error_lists_available_commands(@TempDir Path tempDir) throws Exception {
+        final ShellResult result = new ShellTools(tempDir).execute("rm a.txt");
+
+        then(result.exitCode()).isNotZero();
+        then(result.stderr()).startsWith("unsupported command: rm").contains(COMMANDS);
+    }
 
     @Test
     void execute_cat_reads_file(@TempDir Path tempDir) throws Exception {
@@ -257,14 +281,52 @@ class ShellToolsTest {
     }
 
     @Test
-    void execute_mv_does_not_expand_wildcards(@TempDir Path tempDir) throws Exception {
+    void execute_mv_expands_wildcards_in_sources(@TempDir Path tempDir) throws Exception {
         Files.writeString(tempDir.resolve("a.txt"), "a");
+        Files.writeString(tempDir.resolve("b.txt"), "b");
+        Files.writeString(tempDir.resolve("c.md"), "c");
         Files.createDirectory(tempDir.resolve("sub"));
 
-        ShellResult result = new ShellTools(tempDir).execute("mv '*.txt' sub");
+        final ShellResult result = new ShellTools(tempDir).execute("mv *.txt sub");
 
-        then(result.exitCode()).isNotEqualTo(0);
+        then(result.exitCode()).isEqualTo(0);
+        then(tempDir.resolve("sub/a.txt")).hasContent("a");
+        then(tempDir.resolve("sub/b.txt")).hasContent("b");
+        then(tempDir.resolve("c.md")).exists();
+    }
+
+    @Test
+    void execute_mv_supports_options(@TempDir Path tempDir) throws Exception {
+        Files.writeString(tempDir.resolve("a.txt"), "a");
+        Files.writeString(tempDir.resolve("b.txt"), "b");
+        Files.writeString(tempDir.resolve("c.txt"), "c");
+        Files.createDirectory(tempDir.resolve("sub"));
+        final ShellTools tools = new ShellTools(tempDir);
+
+        then(tools.execute("mv -n a.txt b.txt").exitCode()).isEqualTo(0);
+        then(tempDir.resolve("a.txt")).hasContent("a");
+        then(tempDir.resolve("b.txt")).hasContent("b");
+
+        final ShellResult verbose = tools.execute("mv -bv --suffix .bak --paths a.txt b.txt");
+        then(verbose.exitCode()).isEqualTo(0);
+        then(verbose.stdout()).contains("renamed 'a.txt' -> 'b.txt'");
+        then(tempDir.resolve("b.txt")).hasContent("a");
+        then(tempDir.resolve("b.txt.bak")).hasContent("b");
+
+        then(tools.execute("mv --targetDirectory sub --paths b.txt c.txt").exitCode()).isEqualTo(0);
+        then(tempDir.resolve("sub/b.txt")).hasContent("a");
+        then(tempDir.resolve("sub/c.txt")).hasContent("c");
+    }
+
+    @Test
+    void execute_mv_in_a_pipeline_fails(@TempDir Path tempDir) throws Exception {
+        Files.writeString(tempDir.resolve("a.txt"), "a");
+
+        final ShellResult result = new ShellTools(tempDir).execute("echo a.txt | mv x.txt");
+
+        then(result.exitCode()).isNotZero();
         then(tempDir.resolve("a.txt")).exists();
+        then(tempDir.resolve("x.txt")).doesNotExist();
     }
 
     @Test
@@ -278,7 +340,8 @@ class ShellToolsTest {
         then(tools.execute("mv a.txt b.txt c.txt").exitCode()).isNotEqualTo(0);
         then(tools.execute("mv a.txt nodir/x.txt").exitCode()).isNotEqualTo(0);
         then(tools.execute("mv a.txt").exitCode()).isNotEqualTo(0);
-        then(tools.execute("mv -f a.txt x.txt").stderr()).contains("options are not supported");
+        then(tools.execute("mv -x a.txt x.txt").exitCode()).isNotEqualTo(0);
+        then(tools.execute("mv -bn a.txt b.txt").exitCode()).isNotEqualTo(0);
 
         then(tempDir.resolve("a.txt")).hasContent("a");
         then(tempDir.resolve("b.txt")).hasContent("b");
@@ -294,6 +357,9 @@ class ShellToolsTest {
 
         then(tools.execute("mv a.txt ../a.txt").stderr()).contains("outside the project folder");
         then(tools.execute("mv ../x.txt x2.txt").stderr()).contains("outside the project folder");
+        then(tools.execute("mv ../*.txt .").stderr()).contains("outside the project folder");
+        then(tools.execute("mv --targetDirectory .. --paths a.txt").stderr()).contains("outside the project folder");
+        then(tools.execute("mv -b --suffix /../../x a.txt a2.txt").stderr()).contains("outside the project folder");
 
         then(base.resolve("a.txt")).exists();
         then(tempDir.resolve("a.txt")).doesNotExist();
@@ -307,6 +373,77 @@ class ShellToolsTest {
 
         then(result.stderr()).contains("unsupported command");
         then(result.exitCode()).isNotEqualTo(0);
+    }
+
+    @Test
+    void execute_two_command_pipeline(@TempDir Path tempDir) throws Exception {
+        Files.writeString(tempDir.resolve("data.txt"), "apple\nbanana\ncherry\ndate");
+
+        final ShellResult result = new ShellTools(tempDir).execute("cat data.txt | grep a");
+
+        then(result.stdout()).isEqualTo("apple\nbanana\ndate");
+        then(result.exitCode()).isEqualTo(0);
+    }
+
+    @Test
+    void execute_three_command_pipeline(@TempDir Path tempDir) throws Exception {
+        Files.writeString(tempDir.resolve("data.txt"), "date\ncherry\nbanana\napple");
+
+        final ShellResult result = new ShellTools(tempDir).execute("cat data.txt | grep a | sort");
+
+        then(result.stdout()).isEqualTo("apple\nbanana\ndate");
+        then(result.exitCode()).isEqualTo(0);
+    }
+
+    @Test
+    void execute_pipeline_with_sort_and_uniq(@TempDir Path tempDir) throws Exception {
+        Files.writeString(tempDir.resolve("data.txt"), "apple\napple\nbanana\napple\ncherry");
+
+        final ShellResult result = new ShellTools(tempDir).execute("cat data.txt | sort | uniq");
+
+        then(result.stdout()).isEqualTo("apple\nbanana\ncherry");
+        then(result.exitCode()).isEqualTo(0);
+    }
+
+    @Test
+    void execute_quoted_pipe_is_a_literal_argument(@TempDir Path tempDir) throws Exception {
+        Files.writeString(tempDir.resolve("data.txt"), "a|b\nab");
+
+        final ShellTools tools = new ShellTools(tempDir);
+
+        for (final String command : new String[] {"cat data.txt | grep -F 'a|b'", "cat data.txt | grep -F \"a|b\""}) {
+            final ShellResult result = tools.execute(command);
+            then(result.stdout()).as(command).isEqualTo("a|b");
+            then(result.exitCode()).as(command).isEqualTo(0);
+        }
+    }
+
+    @Test
+    void execute_pipeline_with_xargs(@TempDir Path tempDir) throws Exception {
+        Files.writeString(tempDir.resolve("a.txt"), "a");
+        Files.writeString(tempDir.resolve("b.txt"), "b");
+
+        final ShellResult result = new ShellTools(tempDir).execute("ls *.txt | xargs cat");
+
+        then(result.stdout()).contains("a").contains("b");
+        then(result.exitCode()).isEqualTo(0);
+    }
+
+    @Test
+    void execute_unsupported_syntax_is_rejected(@TempDir Path tempDir) throws Exception {
+        final ShellTools tools = new ShellTools(tempDir);
+
+        for (final String command : new String[] {
+            "echo hello; echo world", "echo hello && echo world", "echo hello > out.txt", "echo $(date)"
+        }) {
+            final ShellResult result = tools.execute(command);
+            then(result.stderr()).as(command).contains("unsupported syntax");
+            then(result.exitCode()).as(command).isNotZero();
+            then(result.stdout()).as(command).isEmpty();
+        }
+        then(tools.execute("cat out.txt").exitCode()).isNotZero();
+        Files.writeString(tempDir.resolve("data.txt"), "hello\nworld");
+        then(tools.execute("cat data.txt | grep hello").stdout()).isEqualTo("hello");
     }
 
     @Test
