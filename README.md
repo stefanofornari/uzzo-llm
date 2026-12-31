@@ -68,9 +68,9 @@ Executes Unix commands and pipelines in a sandboxed directory. Commands are
 parsed and validated; shell metacharacters (`;`, `&&`, `||`, `>`, `>>`, `<`,
 `$()`, backticks, variables) are rejected. Pipes (`|`) chain commands.
 
-**Tool:** `ExecuteShell`
+**Tool:** `Shell`
 ```java
-@Tool(name = "ExecuteShell", value = "Execute a Unix command or pipeline and return structured output")
+@Tool(name = "Shell", value = "Execute a Unix command or pipeline and return structured output")
 ShellResult execute(@P("Unix command or pipeline to execute") String command)
 ```
 

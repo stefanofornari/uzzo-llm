@@ -138,7 +138,7 @@ public class ShellTools extends AbstractTool {
      * @param command the command string to execute
      * @return a ShellResult containing stdout, stderr, exit code, and truncation metadata
      */
-    @Tool(name = "ExecuteShell", value = {
+    @Tool(name = "Shell", value = {
         "Execute a Unix-like command or pipeline in the project folder and return stdout, stderr and exit code.",
         "This is NOT a full shell: only these commands are available: " + COMMANDS + ".",
         "Any other command (e.g. rm, cp, mkdir, touch, awk, tee, java, mvn, git) is rejected.",
