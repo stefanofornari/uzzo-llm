@@ -23,8 +23,8 @@
         <url>https://github.com/stefanofornari/uzzo-llm</url>
         <connection>scm:git:https://github.com/stefanofornari/uzzo-llm.git</connection>
         <developerConnection>scm:git:https://github.com/stefanofornari/uzzo-llm.git</developerConnection>
-      <tag>uzzo-llm-0.0.0</tag>
-  </scm>
+        <tag>uzzo-llm-0.0.0</tag>
+    </scm>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -73,7 +73,7 @@
         <dependency>
             <groupId>com.github.stefanofornari</groupId>
             <artifactId>unix4j-command</artifactId>
-            <version>0.7-SNAPSHOT</version>
+            <version>0.7.0-SNAPSHOT</version>
         </dependency>
 
         <!-- Eclipse JGit, see docs/eclipse-jgit -->
