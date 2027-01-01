@@ -25,6 +25,13 @@ public enum ResourceType {
     VARIABLES,
     /** System properties. */
     PROPERTIES,
-    /** JVM-wide operations, such as registering exit hooks (name {@code shutdownHooks}). */
+    /**
+     * JVM-wide operations: registering exit hooks (name {@code shutdownHooks}),
+     * starting child processes (name {@code processes}), creating threads that override the
+     * context class loader methods (name {@code enableContextClassLoaderOverride}) and setting
+     * the context class loader of a thread (name {@code setContextClassLoader}). The last two
+     * are what the JDK common ForkJoinPool checks when it creates a worker, for example for
+     * {@code CompletableFuture.supplyAsync}.
+     */
     JVM
 }

@@ -57,7 +57,8 @@ public class GitToolsResourcesTest {
 
     @Test
     public void declares_shutdown_hooks_at_class_level() {
-        then(declaredOnClass(GitTools.class, JVM)).containsExactly("shutdownHooks");
+        then(declaredOnClass(GitTools.class, JVM))
+            .containsExactlyInAnyOrder("shutdownHooks", "enableContextClassLoaderOverride", "setContextClassLoader");
         for (final Method m : GitTools.class.getDeclaredMethods()) {
             final ToolResources r = m.getAnnotation(ToolResources.class);
             if (r != null) {

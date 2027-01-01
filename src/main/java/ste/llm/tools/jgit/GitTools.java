@@ -97,8 +97,12 @@ import static ste.llm.tools.ToolPolicy.Policy.READWRITE;
         "org.eclipse.jgit.util.sha1.detectCollision", "jgit.fs.debug",
         "java.library.path", "jgit.usecygpath"
     }),
-    // JGit registers a JVM exit hook on first use (lock file and timestamp cleanup)
-    @ToolResource(type = ResourceType.JVM, names = {"shutdownHooks"})
+    // JGit registers a JVM exit hook on first use (lock file and timestamp cleanup). It also measures the
+    // timestamp resolution of the file system (FS.FileStoreAttributes) with CompletableFuture.supplyAsync: the
+    // JDK common ForkJoinPool then creates a worker that overrides and sets its context class loader
+    @ToolResource(type = ResourceType.JVM, names = {
+        "shutdownHooks", "enableContextClassLoaderOverride", "setContextClassLoader"
+    })
 })
 public class GitTools extends AbstractTool {
 

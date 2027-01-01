@@ -59,7 +59,7 @@ Add the dependency to your project (once published):
 ## Tools Reference
 
 All tools implement `ste.llm.tools.Tool` and are annotated with `@ToolPolicy`
-indicating whether they are `READONLY` or `READWRITE`. Tools that take a base
+indicating whether they are `READONLY`, `READWRITE` or `INTERACTIVE`. Tools that take a base
 directory use `java.nio.file.Path`; the base directory scopes all file paths.
 
 ### ShellTools
@@ -156,12 +156,15 @@ GitTools(Path basedir, String allowedUrl, String username, String token, int out
 
 **Required Environment Access:**
 
-GitTools declares access to the following environment variables and system properties via `@ToolResources`:
+GitTools declares access to the following environment variables, system properties and JVM operations via `@ToolResources`:
 
 | Type | Names |
 |------|-------|
 | Environment Variables | `GIT_TRACE_PERFORMANCE`, `GIT_CONFIG_NOSYSTEM`, `XDG_CONFIG_HOME`, `PATH`, `HOME`, `HOMEDRIVE`, `HOMEPATH`, `HOMESHARE`, `GIT_HTTP_USER_AGENT` (fetch, pull, push) |
 | System Properties | `user.home`, `os.name`, `java.vendor`, `java.version`, `native.encoding`, `REVWALK_USE_PRIORITY_QUEUE`, `org.eclipse.jgit.util.sha1.implementation`, `org.eclipse.jgit.util.sha1.detectCollision`, `jgit.fs.debug`, `java.library.path`, `jgit.usecygpath`, `http.maxRedirects` (fetch, pull, push), `https.protocols` (fetch, pull, push) |
+| JVM operations | `shutdownHooks` (JGit's exit hook; removed from the shaded `-all` jar by `JGitSandboxPatch`), `enableContextClassLoaderOverride` and `setContextClassLoader` (see below) |
+
+JGit measures the timestamp resolution of the file system the first time it checks whether a file changed (`FS.FileStoreAttributes`, reached for example by `GitBranchList`), with `CompletableFuture.supplyAsync`. The JDK common `ForkJoinPool` then creates a worker, a thread that overrides and sets its context class loader, which a `SecurityManager` checks as `enableContextClassLoaderOverride` and `setContextClassLoader` with the tool on the stack. Idle workers exit after a while, so any Git tool can be the one that creates the next worker.
 
 Some tools require more environment values as per the table below:
 
@@ -261,6 +264,51 @@ try (IndexWriter writer = new IndexWriter(IndexDirectories.open(repo.resolve(".u
 ```
 
 When the shaded `-all` jar is used, Lucene's `META-INF/services` files are merged by the build; the integration test `ShadedJarIT` (run by `mvn verify`) checks it.
+
+### MavenTools
+
+> **Note for integrators: broad access.** Running Maven means running
+> arbitrary code: plugins, build extensions, tests and anything they start.
+> A sandbox is unlikely to restrict a Maven build usefully, so if your
+> application runs tools in a sandbox, consider whether to relax its
+> constraints for this tool's calls (process execution, file system,
+> network, environment) and make the user aware of it. The tool is
+> `@ToolPolicy(INTERACTIVE)`: we suggest asking the user for a grant (for
+> example once per session) before running it, and logging each invocation
+> with its arguments.
+
+Runs Maven in the base directory with the arguments given by the AI. It uses
+the project Maven wrapper (`mvnw`) if present, otherwise `mvn` from the
+`PATH`. Arguments are passed as is, without a shell (no expansion, `;`, `&&`,
+pipes or redirection); goals and arguments are not restricted. The call waits
+until Maven ends (no timeout).
+
+**Tool:** `Maven`
+```java
+@Tool(name = "Maven", value = "Run Maven in the project directory with the given arguments ...")
+@ToolPolicy(INTERACTIVE)
+MavenResult mvn(@P(value = "Maven arguments: goals, phases, options and properties", required = false) List<String> arguments)
+```
+
+**Returns:** `MavenResult` with `stdout`, `stderr` and `exitCode` (non-zero
+if the build fails). If Maven cannot be found, the exit code is `127` and
+`stderr` explains why.
+
+**Required Environment Access:**
+
+| Type | Names |
+|------|-------|
+| JVM operations | `processes` (starting the Maven child process), `enableContextClassLoaderOverride` and `setContextClassLoader` (the JDK common `ForkJoinPool` worker that reads the error output, through `CompletableFuture.supplyAsync`) |
+| Environment Variables | `PATH` (to find `mvn`) |
+
+What the build itself does is not declared; see the note above.
+
+**Example:**
+```java
+MavenTools maven = new MavenTools(Path.of("/project"));
+// INTERACTIVE: the host application should ask the user for a grant first
+MavenResult r = maven.mvn(List.of("clean", "test", "-Dtest=FooTest"));
+```
 
 ### UtilTools
 
