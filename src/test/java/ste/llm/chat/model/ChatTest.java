@@ -126,4 +126,21 @@ class ChatTest {
 
         then(chat.modelName()).isEqualTo("gpt-4o");
     }
+
+    @Test
+    void new_chats_get_different_non_blank_ids() {
+        final Chat one = new Chat(new PromptMessage("one"));
+        final Chat two = new Chat(new PromptMessage("two"));
+
+        then(one.id()).isNotBlank();
+        then(one.id()).isNotEqualTo(two.id());
+    }
+
+    @Test
+    void keeps_a_given_id_and_rejects_a_blank_one() {
+        then(new Chat("chat-1", new PromptMessage("hi")).id()).isEqualTo("chat-1");
+        thenThrownBy(() -> new Chat(" ", new PromptMessage("hi")))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("id");
+    }
 }

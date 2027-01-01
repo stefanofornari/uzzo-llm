@@ -59,6 +59,15 @@ Domain scope: `indexer/scope.md`
 | US-000034 | Fetch the Text of a Spec Section | DONE |
 | US-000035 | Outline the Sections of a Markdown File | DONE |
 
+## model
+Domain scope: `model/scope.md`
+
+| id | title | status |
+|----|-------|--------|
+| US-000041 | Save and Restore a Chat as JSON | DONE |
+| US-000042 | Edit and Delete Chat Messages with Change Notifications | DONE |
+| US-000043 | Get the History to Send to the Model | DONE |
+
 ### Keywords
 - stories
 - index
