@@ -14,6 +14,7 @@ Functional domains:
 - **filesystem**: Provides file system operations (read, write, find, search, list, create, delete) with policy-based access control (READONLY, READWRITE).
 - **git**: Provides `GitTools`, git status, history, commit, branch and remote operations in pure Java with Eclipse JGit. Domain scope: `git/scope.md`.
 - **indexer**: Provides `IndexerTools`, search and navigation of an indexed repository, built on [Uzzo Indexer](https://github.com/stefanofornari/uzzo-indexer), which documents the indexing itself. Domain scope: `indexer/scope.md`.
+- **maven**: Provides `MavenTools`, running Maven with given arguments as a child process. It has broad access: sandboxing, session grant and logging are left to the host application (see `maven/scope.md`). Domain scope: `maven/scope.md`.
 - **resources**: Provides the `@ToolResources` annotation with which tools declare the environment variables, system properties and JVM operations (exit hooks) they require access to, for a sandbox to enforce. Domain scope: `resources/scope.md`.
 
 ## In-Scope Capabilities
@@ -44,6 +45,9 @@ Functional domains:
 * **indexer** (details in `indexer/scope.md`):
   - [ ] `IndexerTools` with one `@Tool` method per operation: Search, FetchSnippet, Outline, Neighbors, RepoMap, AddSummary, IndexFile
 
+* **maven** (details in `maven/scope.md`):
+  - [ ] `MavenTools` running Maven with given arguments, output truncation with full output saved to file, `INTERACTIVE` policy for a session grant
+
 * **resources** (details in `resources/scope.md`):
   - [ ] `@ToolResources` / `@ToolResource` annotation to declare environment variables, system properties and JVM operations, on tool classes and `@Tool` methods
   - [ ] Existing tools declare the resources they really require access to
@@ -52,7 +56,7 @@ Functional domains:
 * Persistent working directory across calls (`cd` that sticks)
 * File mutation commands in shell tool: `cp`, `mv`, `rm`, `tee`, redirection (`>`, `>>`)
 * Additional shell syntax: `;`, `&&`, `||`, `<`, command substitution, globbing, variables, environment expansion, script files
-* Running external processes (`java`, `mvn`, etc.)
+* Running external processes other than Maven (`java`, `gradle`, etc.; Maven is in `maven/scope.md`)
 * One MCP tool per command, structured (JSON) pipeline input
 * Interactive input (stdin), output paging
 * Timeout or interruption of running pipelines
@@ -84,3 +88,4 @@ Functional domains:
 - git
 - jgit
 - indexer
+- maven

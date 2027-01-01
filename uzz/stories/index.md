@@ -59,6 +59,17 @@ Domain scope: `indexer/scope.md`
 | US-000034 | Fetch the Text of a Spec Section | DONE |
 | US-000035 | Outline the Sections of a Markdown File | DONE |
 
+## maven
+Domain scope: `maven/scope.md`
+
+| id | title | status |
+|----|-------|--------|
+| US-000036 | Run a Maven Build with Given Arguments | DONE |
+| US-000037 | Limit Maven Output and Keep the Full Output in a File | TODO |
+| US-000038 | Choose the JVM for a Build by Label | TODO |
+| US-000039 | Declare the Resources Required by MavenTools | DONE |
+| US-000040 | Document MavenTools and Its Broad Access | WIP |
+
 ## model
 Domain scope: `model/scope.md`
 
@@ -72,3 +83,4 @@ Domain scope: `model/scope.md`
 - stories
 - index
 - backlog
+- maven

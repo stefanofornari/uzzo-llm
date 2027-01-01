@@ -1,0 +1,28 @@
+/*
+ * Copyright 2026 the original author or authors from the Uzzo LLM project
+ * (https://github.com/stefanofornari/uzzo-llm).
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package ste.llm.tools.maven;
+
+/**
+ * Result of a Maven execution.
+ *
+ * @param stdout the standard output of the build
+ * @param stderr the standard error of the build, or the reason Maven could not be started
+ * @param exitCode the exit code of the build; non-zero on failure
+ */
+public record MavenResult(String stdout, String stderr, int exitCode) {
+}
