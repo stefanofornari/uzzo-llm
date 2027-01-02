@@ -17,6 +17,8 @@
 
 package ste.llm.tools.rhino;
 
+import dev.langchain4j.agent.tool.ToolSpecification;
+import dev.langchain4j.agent.tool.ToolSpecifications;
 import dev.langchain4j.exception.ToolExecutionException;
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.BDDAssertions.thenThrownBy;
@@ -132,5 +134,12 @@ public class JavaScriptToolsTest {
     public void execute_runs_dates_in_utc() {
         then(js.execute("new Date(0).getTimezoneOffset()")).isEqualTo("0");
         then(js.execute("new Date(0).getHours()")).isEqualTo("0");
+    }
+
+    @Test
+    public void is_exposed_as_the_javascript_tool() {
+        then(ToolSpecifications.toolSpecificationsFrom(JavaScriptTools.class))
+            .extracting(ToolSpecification::name)
+            .containsExactly("JavaScript");
     }
 }

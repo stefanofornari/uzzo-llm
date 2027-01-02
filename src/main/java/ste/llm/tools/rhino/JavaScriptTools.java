@@ -73,11 +73,11 @@ public class JavaScriptTools implements Tool {
      *         error or fails at run time; the message is meant for the model
      */
     @dev.langchain4j.agent.tool.Tool(
-        "Run a JavaScript (ES6) script in a sandbox and return the value of its last expression "
-        + "as a string, converted as String(value) does (objects give [object Object]: end the script "
-        + "with JSON.stringify(value) to get JSON). No Java, files, network or environment are "
-        + "available, dates are in UTC and nothing is kept between calls. Syntax and runtime errors are reported with "
-        + "their line and column."
+        name = "JavaScript",
+        value = "Run a JavaScript (ES6) script in a sandbox and return the value of its last expression "
+        + "as a string, converted as String(value) does (use JSON.stringify for objects). "
+        + "No IO, network or environment are available, dates are in UTC and nothing is kept between calls. "
+        + "Syntax and runtime errors are reported with their line and column."
     )
     @ToolPolicy(READONLY)
     public String execute(

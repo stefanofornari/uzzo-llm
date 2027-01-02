@@ -314,6 +314,55 @@ MavenTools maven = new MavenTools(Path.of("/project"));
 MavenResult r = maven.mvn(List.of("clean", "test", "-Dtest=FooTest"));
 ```
 
+### JavaScriptTools
+
+Runs a JavaScript script in a sandboxed Mozilla Rhino engine, in interpreted
+mode (no classes are generated), and returns the value of its last expression
+as a string, converted as JavaScript's `String(value)` does: end the script
+with `JSON.stringify(value)` to get objects and arrays as JSON. It needs no
+base directory.
+
+Scripts reach nothing but the JavaScript language (ES6): no Java (`Packages`,
+`java`, `JavaImporter` are not defined and every Java class is denied), no
+files, network, processes or environment. Each call runs in a fresh context
+and scope, so nothing is kept between calls, and dates are in UTC. There is no
+timeout: an endless script blocks the call.
+
+**Tool:** `JavaScript`
+```java
+@Tool(name = "JavaScript", value = "Run a JavaScript (ES6) script in a sandbox and return the value of its last expression ...")
+@ToolPolicy(READONLY)
+String execute(@P("the JavaScript script to run") String script)
+```
+
+**Returns:** the value of the last expression as a string (`"undefined"` when
+the script has no value). A blank script, a syntax error or a runtime error
+(including a `throw` in the script) throws `ToolExecutionException`, whose
+message is meant for the model, for example
+`syntax error at line 1, column 6: missing variable name` or
+`runtime error at line 1: ReferenceError: "x" is not defined.`.
+
+**Required Environment Access:**
+
+| Type | Names |
+|------|-------|
+| System Properties | `rhino.debugConfig` (Rhino configuration), `java.vm.name` (Rhino's Android detection) |
+
+Rhino would otherwise read all environment variables and system properties to
+configure itself: the jar registers `NoRhinoProperties`, an empty
+`RhinoPropertiesLoader`, in `META-INF/services` so that Rhino keeps its
+built-in defaults (keep the service file when repackaging). The explicit UTC
+time zone avoids the JDK reading all system properties for the default time
+zone. The first call in a JVM still triggers one-time JDK initialization
+(service loading, resource bundles, locale providers) that a sandbox denying
+it to tool code has to warm up or trust.
+
+**Example:**
+```java
+JavaScriptTools js = new JavaScriptTools();
+String r = js.execute("JSON.stringify([1, 2].map(function (x) { return x * 10; }))"); // "[10,20]"
+```
+
 ### UtilTools
 
 | Tool | Policy | Description |
