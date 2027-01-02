@@ -86,8 +86,17 @@ Domain scope: `model/scope.md`
 | US-000044 | Let the Application Decide Which Paths FileSystemTools May Use | DONE |
 | US-000045 | Read a Part of a File by Lines or by Bytes | DONE |
 
+## js
+Domain scope: `js/scope.md`
+
+| id | title | status |
+|----|-------|--------|
+| US-000046 | Run a JavaScript Snippet Safely and Get Its Result | DONE |
+| US-000047 | Declare the Resources Required by JavaScriptTools | DONE |
+
 ### Keywords
 - stories
 - index
 - backlog
 - maven
+- javascript

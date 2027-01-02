@@ -15,6 +15,7 @@ Functional domains:
 - **git**: Provides `GitTools`, git status, history, commit, branch and remote operations in pure Java with Eclipse JGit. Domain scope: `git/scope.md`.
 - **indexer**: Provides `IndexerTools`, search and navigation of an indexed repository, built on [Uzzo Indexer](https://github.com/stefanofornari/uzzo-indexer), which documents the indexing itself. Domain scope: `indexer/scope.md`.
 - **maven**: Provides `MavenTools`, running Maven with given arguments as a child process. It has broad access: sandboxing, session grant and logging are left to the host application (see `maven/scope.md`). Domain scope: `maven/scope.md`.
+- **js**: Provides `JavaScriptTools`, running a JavaScript string in a sandboxed Rhino engine (interpreted mode) and returning its result as a string. Domain scope: `js/scope.md`.
 - **resources**: Provides the `@ToolResources` annotation with which tools declare the environment variables, system properties and JVM operations (exit hooks) they require access to, for a sandbox to enforce. Domain scope: `resources/scope.md`.
 
 ## In-Scope Capabilities
@@ -48,6 +49,9 @@ Functional domains:
 * **maven** (details in `maven/scope.md`):
   - [ ] `MavenTools` running Maven with given arguments, output truncation with full output saved to file, `INTERACTIVE` policy for a session grant
 
+* **js** (details in `js/scope.md`):
+  - [ ] `JavaScriptTools` with `execute(script)` returning the result as a string, no Java, I/O or network access
+
 * **resources** (details in `resources/scope.md`):
   - [ ] `@ToolResources` / `@ToolResource` annotation to declare environment variables, system properties and JVM operations, on tool classes and `@Tool` methods
   - [ ] Existing tools declare the resources they really require access to
@@ -67,7 +71,7 @@ Functional domains:
 
 ## Technical Context & Infrastructure
 
-* **Development Toolchain**: Java 21 (LTS), Maven, LangChain4j 1.21.0, unix4j-command 0.6 (MIT), lambda-loop 0.6.1, lazyjava-core 0.0.1, Eclipse JGit 7.8.1 (EDL 1.0), uzzo-indexer 0.0.0-SNAPSHOT
+* **Development Toolchain**: Java 21 (LTS), Maven, LangChain4j 1.21.0, unix4j-command 0.6 (MIT), lambda-loop 0.6.1, lazyjava-core 0.0.1, Mozilla Rhino 1.9.1 (MPL 2.0), Eclipse JGit 7.8.1 (EDL 1.0), uzzo-indexer 0.0.0-SNAPSHOT
 * **Target Systems/Platforms**: Any JVM application using LangChain4j tools
 * **Project Reference Docs**:
   - Project Overview: `uzz/project/overview.md`
@@ -89,3 +93,5 @@ Functional domains:
 - jgit
 - indexer
 - maven
+- javascript
+- rhino
