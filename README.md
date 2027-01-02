@@ -98,12 +98,15 @@ ShellResult r = shell.execute("cat src/Main.java | grep -i class | head -5");
 
 ### FileSystemTools
 
-Safe, project-scoped file operations. All paths are relative to the base
-directory and validated to prevent directory traversal.
+File operations on a project. Relative paths are resolved against the base
+directory. By default every path, relative or absolute, must be inside the base
+directory; an application that confines the tools by itself (like the UzzoMCP
+sandbox) can give its own check instead, as a `Predicate<Path>` that receives
+the absolute, normalized path: `new FileSystemTools(basedir, path -> true)`.
 
 | Tool | Policy | Description |
 |------|--------|-------------|
-| `ReadFile` | READONLY | Read file content by path |
+| `ReadFile` | READONLY | Read file content by path, whole or a range: `unit` (`lines`, default, or `bytes`), `from`, `to` (1-based, inclusive, optional) |
 | `FindFile` | READONLY | Recursively find files matching a regex pattern |
 | `RegexInFile` | READONLY | Search for a regex pattern inside a file |
 | `CreateFile` | READWRITE | Create a new file with optional content |
@@ -118,6 +121,7 @@ import java.nio.file.Path;
 
 FileSystemTools fs = new FileSystemTools(Path.of("/project"));
 String content = fs.readFile("src/Main.java");
+String head = fs.readFile("src/Main.java", "lines", 1, 20);   // first 20 lines
 List<String> matches = fs.findFiles("src", ".*\\.java");
 fs.createFile("README.md", "# Project");
 ```

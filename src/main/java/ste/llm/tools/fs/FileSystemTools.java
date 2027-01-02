@@ -24,6 +24,7 @@ import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.file.*;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -31,6 +32,7 @@ import java.util.stream.Stream;
 import org.apache.commons.lang3.StringUtils;
 import ste.llm.tools.AbstractTool;
 import ste.llm.tools.ToolPolicy;
+import ste.lazyjava.safe.Safe;
 import static ste.llm.tools.ToolPolicy.Policy.READONLY;
 import static ste.llm.tools.ToolPolicy.Policy.READWRITE;
 
@@ -41,34 +43,191 @@ import static ste.llm.tools.ToolPolicy.Policy.READWRITE;
  * These tools allow language models to read, modify, and manage project files
  * in a controlled and safe way.
  */
-public class FileSystemTools extends AbstractTool {
+public class FileSystemTools extends AbstractTool implements Safe {
 
+    /** Decides whether a tool may use a path; it receives the absolute, normalized path. */
+    private final Predicate<Path> validPath;
+
+    /**
+     * Creates the tools for a project; a path may be used only if it is inside the
+     * project folder.
+     *
+     * @param basedir the project folder, against which relative paths are resolved
+     *
+     * @throws IOException if the project folder cannot be resolved
+     */
     public FileSystemTools(final Path basedir) throws IOException {
         super(basedir);
+        this.validPath = path -> path.startsWith(basepath);
     }
 
     /**
-     * Reads the raw content of a file on disk.
+     * Creates the tools for a project with the function that decides which paths may
+     * be used (fs/US-000044), for an application that confines the tools by itself,
+     * like the UzzoMCP sandbox.
      *
-     * @param path the file path relative to the project
-     * @return the file content, or an error message if it could not be read
+     * @param basedir the project folder, against which relative paths are resolved
+     * @param validPath given the absolute, normalized path, tells whether it may be used
+     *
+     * @throws IOException if the project folder cannot be resolved
      */
-    @Tool(name = "ReadFile", value = "Reads the full content of a file by path")
+    public FileSystemTools(final Path basedir, final Predicate<Path> validPath) throws IOException {
+        super(basedir);
+        requireNonNull(validPath, "validPath");
+        this.validPath = validPath;
+    }
+
+    /**
+     * Fails if the function given at construction does not allow the path.
+     *
+     * @param path a path relative to the project folder, or absolute
+     *
+     * @throws ToolExecutionException if the path may not be used
+     */
+    private void check(final String path) throws ToolExecutionException {
+        final Path absolutePath = Path.of(path).isAbsolute()
+                                ? Path.of(path).normalize()
+                                : basepath.resolve(path).toAbsolutePath().normalize();
+        if (!validPath.test(absolutePath)) {
+            progress("❌ Trying to reach a path that may not be used: " + path);
+            throw new ToolExecutionException("the path " + path + " may not be used");
+        }
+    }
+
+    /**
+     * Reads the whole content of a file on disk.
+     *
+     * @param path the file path relative to the project, or absolute
+     * @return the file content
+     *
+     * @throws ToolExecutionException if the path may not be used or the file cannot be read
+     */
+    public String readFile(final String path) throws ToolExecutionException {
+        return readFile(path, null, null, null);
+    }
+
+    /**
+     * Reads the content of a file on disk, whole or a range of it (fs/US-000045).
+     * {@code from} and {@code to} are 1-based and inclusive, in lines or in bytes;
+     * without them the whole file is read. Lines keep their terminators; a byte range
+     * is read exactly as asked, never moved to the boundary of a character.
+     *
+     * @param path the file path relative to the project, or absolute
+     * @param unit {@code lines} (the default when null) or {@code bytes}
+     * @param from the first line or byte to read, from the start of the file when null
+     * @param to the last line or byte to read, to the end of the file when null
+     * @return the content of the range
+     *
+     * @throws ToolExecutionException if an argument is invalid ({@code from} past the end of
+     *         the file included, with the number of lines or bytes of the file), the path may not be used
+     *         or the file cannot be read
+     */
+    @Tool(name = "ReadFile", value = """
+    Reads the full content of a file by path, or only a range of it.
+    To read a range, give unit ("lines", the default, or "bytes") and from and/or to:
+    they are 1-based and inclusive, so lines 1 to 20 are the first 20 lines and
+    bytes 1 to 512 the first 512 bytes. Without from the range starts at the
+    beginning of the file, without to it ends at the end; a to past the end is cut
+    at the end, a from past the end is an error that gives the size of the file in
+    lines or bytes. Lines keep their line terminators. Bytes are read exactly as
+    asked, even if this cuts a character.
+    """)
     @ToolPolicy(READONLY)
     public String readFile(
         @P("path of the file to read")
-        final String path
+        final String path,
+        @P(value = "unit of from and to: lines (default) or bytes", required = false)
+        final String unit,
+        @P(value = "first line or byte to read, 1-based, inclusive (default: start of the file)", required = false)
+        final Integer from,
+        @P(value = "last line or byte to read, 1-based, inclusive (default: end of the file)", required = false)
+        final Integer to
     ) throws ToolExecutionException {
         progress("📖 Reading file " + path);
 
-        checkPath(path);
+        check(path);
+        final boolean bytes = bytes(unit);
+        if (from != null && from < 1) {
+            throw new ToolExecutionException("invalid argument 'from': " + from + " is lower than 1");
+        }
+        if (to != null && to < 1) {
+            throw new ToolExecutionException("invalid argument 'to': " + to + " is lower than 1");
+        }
+        if (from != null && to != null && from > to) {
+            throw new ToolExecutionException("invalid arguments 'from' and 'to': from " + from + " is greater than to " + to);
+        }
 
         try {
             final Path fullPath = fullPath(path);
-            return Files.readString(fullPath, Charset.defaultCharset());
+            if (from == null && to == null) {
+                return Files.readString(fullPath, Charset.defaultCharset());
+            }
+            final long first = (from == null) ? 1 : from;
+            final long last = (to == null) ? Long.MAX_VALUE : to;
+            return bytes ? readBytes(fullPath, first, last) : readLines(fullPath, first, last);
         } catch (IOException e) {
             progress("❌ Failed to read file: " + e);
             throw new ToolExecutionException("failed to read file: " + e);
+        }
+    }
+
+    /** Is the unit bytes? Lines when not given; anything else than lines or bytes is an error. */
+    private boolean bytes(final String unit) throws ToolExecutionException {
+        if (unit == null || unit.isBlank() || "lines".equals(unit)) {
+            return false;
+        }
+        if ("bytes".equals(unit)) {
+            return true;
+        }
+        throw new ToolExecutionException("invalid argument 'unit': " + unit + " (use lines or bytes)");
+    }
+
+    /**
+     * Lines first to last, with their terminators; reading stops after the last one.
+     * A first line past the end of the file is an error that gives the number of lines.
+     */
+    private String readLines(final Path file, final long first, final long last) throws IOException, ToolExecutionException {
+        final StringBuilder result = new StringBuilder();
+        long line = 1;
+        int previous = '\n';
+        try (java.io.Reader reader = Files.newBufferedReader(file, Charset.defaultCharset())) {
+            int c;
+            while (line <= last && (c = reader.read()) >= 0) {
+                if (line >= first) {
+                    result.append((char) c);
+                }
+                if (c == '\n') {
+                    ++line;
+                }
+                previous = c;
+            }
+        }
+        final long lines = (previous == '\n') ? line - 1 : line; // a last line without terminator counts too
+        if (first > lines) {
+            throw new ToolExecutionException("invalid argument 'from': " + first
+                + " is past the end of the file, which has " + lines + " lines");
+        }
+        return result.toString();
+    }
+
+    /**
+     * Exactly the bytes first to last, turned into text with the charset of the whole-file read.
+     * A first byte past the end of the file is an error that gives the number of bytes.
+     */
+    private String readBytes(final Path file, final long first, final long last) throws IOException, ToolExecutionException {
+        try (java.nio.channels.SeekableByteChannel channel = Files.newByteChannel(file)) {
+            final long size = channel.size();
+            if (first > size) {
+                throw new ToolExecutionException("invalid argument 'from': " + first
+                    + " is past the end of the file, which has " + size + " bytes");
+            }
+            final java.nio.ByteBuffer buffer = java.nio.ByteBuffer.allocate((int) (Math.min(last, size) - first + 1));
+            channel.position(first - 1);
+            while (buffer.hasRemaining() && channel.read(buffer) >= 0) {
+                // read until the range is full or the file ends
+            }
+            buffer.flip();
+            return Charset.defaultCharset().decode(buffer).toString();
         }
     }
 
@@ -97,6 +256,7 @@ public class FileSystemTools extends AbstractTool {
         final String regexPattern
     ) throws Exception {
         progress("🔎 Searching for files matching '" + regexPattern + "' in directory '" + path + "'");
+        check(path);
         Path startDir = fullPath(path);
 
         if (!Files.exists(startDir) || !Files.isDirectory(startDir)) {
@@ -156,7 +316,7 @@ public class FileSystemTools extends AbstractTool {
     ) throws ToolExecutionException {
         progress("🔎 Looking for '" + pattern + "' inside '" + path + "'");
 
-        checkPath(path);
+        check(path);
 
         try {
         String content = Files.readString(fullPath(path), Charset.defaultCharset());
@@ -192,7 +352,7 @@ public class FileSystemTools extends AbstractTool {
     ) throws ToolExecutionException {
         progress("📄 Creating file " + path);
 
-        checkPath(path);
+        check(path);
 
         try {
             final Path filePath = fullPath(path);
@@ -229,7 +389,7 @@ public class FileSystemTools extends AbstractTool {
     ) throws ToolExecutionException {
         progress("🗑️ Deleting file " + path);
 
-        checkPath(path);
+        check(path);
 
         try {
             final Path filePath = fullPath(path);
@@ -271,7 +431,7 @@ public class FileSystemTools extends AbstractTool {
         final String path) throws ToolExecutionException {
         progress("📂 Listing content of directory " + path);
 
-        checkPath(path);
+        check(path);
 
         final Path dirPath = fullPath(path);
 
@@ -312,7 +472,7 @@ public class FileSystemTools extends AbstractTool {
     ) throws ToolExecutionException {
         progress("📂 Creating new directory " + path);
 
-        checkPath(path);
+        check(path);
 
         try {
             final Path dirPath = fullPath(path);
@@ -347,7 +507,7 @@ public class FileSystemTools extends AbstractTool {
         final String path) throws ToolExecutionException {
         progress("🗑️ Deleting directory " + path);
 
-        checkPath(path);
+        check(path);
 
         try {
             final Path dirPath = fullPath(path);

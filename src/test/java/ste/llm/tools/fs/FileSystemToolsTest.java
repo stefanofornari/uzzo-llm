@@ -33,8 +33,8 @@ class FileSystemToolsTest {
 
     @Test
     void readFile_description_says_the_whole_content_is_returned() throws Exception {
-        then(FileSystemTools.class.getMethod("readFile", String.class)
-            .getAnnotation(dev.langchain4j.agent.tool.Tool.class).value()).containsExactly("Reads the full content of a file by path");
+        then(String.join("\n", FileSystemTools.class.getMethod("readFile", String.class, String.class, Integer.class, Integer.class)
+            .getAnnotation(dev.langchain4j.agent.tool.Tool.class).value())).contains("full content");
     }
 
     @Test

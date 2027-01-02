@@ -79,6 +79,13 @@ Domain scope: `model/scope.md`
 | US-000042 | Edit and Delete Chat Messages with Change Notifications | DONE |
 | US-000043 | Get the History to Send to the Model | DONE |
 
+## fs
+
+| id | title | status |
+|----|-------|--------|
+| US-000044 | Let the Application Decide Which Paths FileSystemTools May Use | DONE |
+| US-000045 | Read a Part of a File by Lines or by Bytes | DONE |
+
 ### Keywords
 - stories
 - index
